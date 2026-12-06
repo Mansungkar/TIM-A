@@ -1,0 +1,149 @@
+/* =========================================================
+   STOKPINTAR UMKM — TEMA UTAMA & KOMPONEN KARTU
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'Inter', sans-serif;
+}
+
+/* Latar belakang utama bersih */
+.stApp {
+    background-color: #F8FAFC;
+}
+
+/* Sidebar modern */
+section[data-testid="stSidebar"] {
+    background-color: #0F172A;
+    color: #F8FAFC;
+}
+
+section[data-testid="stSidebar"] .stMarkdown,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] p {
+    color: #E2E8F0 !important;
+}
+
+/* Hero Banner */
+.sp-hero {
+    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 65%, #0284C7 100%);
+    padding: 1.6rem 2rem;
+    border-radius: 14px;
+    color: #FFFFFF;
+    margin-bottom: 1.4rem;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.18);
+}
+
+.sp-hero-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #E0F2FE;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+    margin-bottom: 0.65rem;
+}
+
+.sp-hero-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin: 0 0 0.35rem 0;
+    line-height: 1.25;
+    color: #FFFFFF;
+}
+
+.sp-hero-subtitle {
+    font-size: 0.94rem;
+    color: #CBD5E1;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Kartu KPI */
+.sp-kpi-card {
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid #E2E8F0;
+    border-left: 5px solid #2563EB;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    margin-bottom: 0.6rem;
+}
+
+.sp-kpi-blue { border-left-color: #2563EB; }
+.sp-kpi-green { border-left-color: #16A34A; }
+.sp-kpi-red { border-left-color: #DC2626; }
+.sp-kpi-amber { border-left-color: #D97706; }
+
+.sp-kpi-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748B;
+    margin-bottom: 0.3rem;
+}
+
+.sp-kpi-value {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 0.25rem;
+}
+
+.sp-kpi-sub {
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+/* Kartu Profil Toko di Sidebar */
+.sp-store-box {
+    background: rgba(30, 41, 59, 0.95);
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.sp-store-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin-bottom: 0.25rem;
+}
+
+.sp-store-user {
+    font-size: 0.84rem;
+    color: #CBD5E1;
+    margin-bottom: 0.55rem;
+}
+
+.sp-role-pill {
+    display: inline-block;
+    background: #1D4ED8;
+    color: #FFFFFF;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+}
+
+.sp-privacy-pill {
+    display: inline-block;
+    background: rgba(22, 163, 74, 0.2);
+    border: 1px solid #16A34A;
+    color: #86EFAC;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    margin-left: 0.3rem;
+}
+.sp-sub-blue { color: #2563EB; }
+.sp-sub-green { color: #16A34A; }
+.sp-sub-red { color: #DC2626; }
+.sp-sub-amber { color: #D97706; }

@@ -1,17 +1,42 @@
-# Abaikan dataset mentah & sensitif milik mitra UMKM (Kepatuhan UU PDP)
-*.csv
-*.xlsx
-*.xls
-data_mentah/
-data_uji_rahasia/
+# =========================================================
+# STOKPINTAR UMKM — ATURAN GITIGNORE
+# =========================================================
 
-# Abaikan folder virtual environment & cache Python
+# Python cache & bytecode
 __pycache__/
 *.py[cod]
-venv/
-.env/
-.venv/
+*$py.class
+*.so
 
-# Abaikan file pengaturan lokal OS & VS Code
-.DS_Store
+# Virtual Environment
+venv/
+.venv/
+env/
+ENV/
+
+# Database lokal multi-tenant & file data sensitif UMKM
+*.db
+*.sqlite
+*.sqlite3
+data/*.csv
+data/*.xlsx
+!data/sample_*.csv
+
+# Environment variables & rahasia lokal
+.env
+.env.local
+
+# IDE & Editor (VS Code / PyCharm)
 .vscode/
+.idea/
+*.swp
+*.swo
+
+# File sampah sistem operasi (Windows / macOS)
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Streamlit cache & log
+.streamlit/secrets.toml
+*.log
