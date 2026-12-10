@@ -78,8 +78,8 @@ Aplikasi berbasis web menggunakan **Streamlit** untuk membantu pelaku UMKM mempr
 * **Admin**: `admin` / `admin123` *(sesuaikan dengan akun di database Anda)*
 
 ## Pembagian Tim Proyek
-1. **Tim Data**: Zidane, Desi
-2. **Tim Model**: Kirman, Naila
+1. **Tim Model**: Kirman, Naila
+2. **Tim Data**: Zidane, Desi
 3. **Tim Pengembang Aplikasi & Ops**: Hadzami, Reva
 4. **Tim Penguji (QA Independen)**: Qissy, Eka
 5. **Tim Analis Bisnis & Dokumentasi**: Mutiara, Azizah
