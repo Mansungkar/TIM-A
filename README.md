@@ -66,16 +66,16 @@ Aplikasi berbasis web menggunakan **Streamlit** untuk membantu pelaku UMKM mempr
 ## Cara Menjalankan dengan Docker
 1. **Build Docker image:**
    ```bash
-   docker build -t stokpintar-app .
+   docker build -t stokpintar-app 
    ```
 2. **Jalankan container:**
    ```bash
    docker run -p 8501:8501 stokpintar-app
    ```
-   Buka browser dan akses `http://localhost:8501`.
+   Buka browser dan akses `http://localhost:8501`
 
 ## Akun Demo Pengujian
-* **Admin**: `owner` / `admin gudang` / `staf` 
+* **Admin**: `owner` / `admin` / `staf` 
 
 ## Pembagian Tim Proyek
 1. **Tim Model**: Kirman, Naila
