@@ -6,7 +6,7 @@ Aplikasi berbasis web menggunakan **Streamlit** untuk membantu pelaku UMKM mempr
 * **Unggah & Validasi Data**: Mendukung format CSV dan Excel dengan pemeriksaan kolom otomatis.
 * **Peramalan Permintaan (Forecasting)**: Membandingkan model *Baseline* (Moving Average) dengan algoritma *Machine Learning* (Ridge, Random Forest, Gradient Boosting).
 * **Rekomendasi Restock**: Menghitung kebutuhan belanja stok berdasarkan prediksi permintaan, *safety stock*, dan sisa stok gudang.
-* **Manajemen Akses & Keamanan**: Sistem login berbasis peran (Admin/Staf) sesuai prinsip perlindungan data.
+* **Manajemen Akses & Keamanan**: Sistem login berbasis peran (Owner/Admin/Staf) sesuai prinsip perlindungan data.
 
 ## Struktur Repositori
 * `main.py` — Aplikasi utama antarmuka pengguna (Streamlit).
@@ -75,7 +75,7 @@ Aplikasi berbasis web menggunakan **Streamlit** untuk membantu pelaku UMKM mempr
    Buka browser dan akses `http://localhost:8501`.
 
 ## Akun Demo Pengujian
-* **Admin**: `admin` / `admin123` *(sesuaikan dengan akun di database Anda)*
+* **Admin**: `owner` / `admin gudang` / `staf` 
 
 ## Pembagian Tim Proyek
 1. **Tim Model**: Kirman, Naila
