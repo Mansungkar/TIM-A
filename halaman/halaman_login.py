@@ -8,6 +8,20 @@ from backend.database import (
 from backend.tampilan import tampilkan_banner
 
 
+def _login_instan_demo(role: str):
+    """Login cepat untuk pengujian RBAC lokal tanpa mengubah alur DB multi-toko."""
+    st.session_state["user"] = {
+        "user_id": f"demo_{role.lower()}",
+        "store_id": "demo_store",
+        "store_name": "TakarRasa Demo",
+        "invite_code": "DEMO-001",
+        "full_name": f"Akun {role}",
+        "role": role,
+        "is_demo": True,
+    }
+    st.rerun()
+
+
 def render_login_page():
     """Menampilkan halaman gerbang autentikasi multi-toko (Login, Daftar Toko Baru, Gabung Staf)."""
     tampilkan_banner(
@@ -42,6 +56,15 @@ def render_login_page():
                             st.rerun()
                         else:
                             st.error("Username/kata sandi salah atau akun Anda sedang dinonaktifkan oleh Owner.")
+
+            st.caption("Akses cepat pengujian RBAC (mode lokal):")
+            c1, c2 = st.columns(2)
+            with c1:
+                if st.button("👑 Login Instan Owner", use_container_width=True):
+                    _login_instan_demo("Owner")
+            with c2:
+                if st.button("🧾 Login Instan Kasir", use_container_width=True):
+                    _login_instan_demo("Kasir")
 
         # TAB 2: DAFTAR TOKO BARU (OWNER)
         with tab_toko_baru:
