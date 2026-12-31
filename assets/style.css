@@ -266,7 +266,21 @@ div[data-testid="stDataEditor"] {
     overflow: hidden;
     box-shadow: var(--shadow-card);
 }
-section[data-testid="stSidebar"] button,
-section[data-testid="stSidebar"] button * {
+/* Pastikan semua teks menu & label di sidebar tetap terang */
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] span,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3,
+section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] {
+    color: #F1F5F9 !important;
+}
+
+/* Hanya tombol Logout (secondary) di sidebar yang teksnya gelap di atas tombol putih */
+section[data-testid="stSidebar"] .stButton > button[kind="secondary"],
+section[data-testid="stSidebar"] .stButton > button[kind="secondary"] p,
+section[data-testid="stSidebar"] .stButton > button[kind="secondary"] span {
+    background-color: #FFFFFF !important;
     color: #0F172A !important;
 }
