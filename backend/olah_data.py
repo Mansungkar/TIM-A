@@ -153,3 +153,35 @@ def pisah_data_holdout(df, rasio_holdout=0.15):
     df_holdout = pd.concat(daftar_holdout, ignore_index=True) if daftar_holdout else pd.DataFrame(columns=df.columns)
 
     return df_train, df_holdout
+# =========================================================
+# 4. FUNGSI KOMPATIBILITAS UNTUK model_prediksi.py
+# =========================================================
+def deteksi_pola_permintaan(df_sku, ambang_intermittent=0.35):
+    """Mendeteksi apakah deret waktu SKU bersifat intermittent atau reguler."""
+    if isinstance(df_sku, pd.Series):
+        rasio_nol = float((df_sku == 0).mean())
+    else:
+        kol = "jumlah_terjual" if "jumlah_terjual" in df_sku.columns else df_sku.columns[-1]
+        rasio_nol = float((df_sku[kol] == 0).mean())
+    return "intermittent" if rasio_nol > ambang_intermittent else "reguler"
+
+
+def siapkan_deret_waktu_sku(df, nama_produk, frekuensi="D"):
+    """Menyiapkan deret waktu harian/mingguan yang utuh untuk satu SKU tertentu."""
+    df_sub = df[df["nama_produk"] == nama_produk].copy()
+    if df_sub.empty:
+        return pd.DataFrame(columns=["tanggal_transaksi", "jumlah_terjual"])
+
+    df_sub["tanggal_transaksi"] = pd.to_datetime(df_sub["tanggal_transaksi"])
+    tgl_min = df_sub["tanggal_transaksi"].min()
+    tgl_max = df_sub["tanggal_transaksi"].max()
+    rentang = pd.date_range(tgl_min, tgl_max, freq=frekuensi)
+
+    ts = (
+        df_sub.groupby("tanggal_transaksi")["jumlah_terjual"]
+        .sum()
+        .reindex(rentang, fill_value=0)
+        .reset_index()
+    )
+    ts.columns = ["tanggal_transaksi", "jumlah_terjual"]
+    return ts
