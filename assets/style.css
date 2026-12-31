@@ -436,3 +436,22 @@ div[data-testid="stVerticalBlock"]:has(.sp-bottom-nav-marker) > div:last-child .
     padding: 0.48rem 0.6rem !important;
     font-size: 0.85rem !important;
 }
+/* Perbaikan kontras pil menu tidak aktif di Sidebar */
+section[data-testid="stSidebar"] button[data-testid="baseButton-secondary"],
+section[data-testid="stSidebar"] .stButton > button:not([kind="primary"]) {
+    background-color: rgba(30, 41, 59, 0.55) !important;
+    border: 1px solid rgba(148, 163, 184, 0.18) !important;
+    width: 100% !important;
+    box-shadow: none !important;
+}
+
+section[data-testid="stSidebar"] button[data-testid="baseButton-secondary"] p,
+section[data-testid="stSidebar"] .stButton > button:not([kind="primary"]) p {
+    color: #E2E8F0 !important;
+}
+
+section[data-testid="stSidebar"] button[data-testid="baseButton-secondary"]:hover,
+section[data-testid="stSidebar"] .stButton > button:not([kind="primary"]):hover {
+    background-color: rgba(59, 130, 246, 0.22) !important;
+    border-color: rgba(96, 165, 250, 0.45) !important;
+}
