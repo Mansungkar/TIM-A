@@ -1,7 +1,13 @@
 import streamlit as st
 
 from backend.database import init_db
-from backend.tampilan import muat_css, tampilkan_profil_toko
+from backend.tampilan import (
+    muat_css,
+    tampilkan_bottom_dock,
+    tampilkan_menu_sidebar,
+    tampilkan_profil_toko,
+    tampilkan_topbar,
+)
 from halaman.halaman_ai import render_ai_page
 from halaman.halaman_beranda import render_dashboard_page
 from halaman.halaman_info_model import render_info_model_page
@@ -19,11 +25,6 @@ st.set_page_config(
 )
 
 
-def _pindah_halaman(target: str):
-    """Callback sinkronisasi navigasi antara Top Bar, Sidebar Drawer, dan Bottom Bar."""
-    st.session_state["halaman_aktif"] = target
-
-
 def main():
     """Alur utama aplikasi multi-tenant StokPintar UMKM."""
     init_db()
@@ -37,22 +38,28 @@ def main():
     role = user["role"]
 
     menu_opsi = [
-        ("📊", "Dasbor Ringkasan"),
-        ("📦", "Input & Stok Gudang"),
-        ("📈", "Peramalan & Evaluasi ML"),
+        ("chart", "Dasbor Ringkasan"),
+        ("box", "Input & Stok Gudang"),
+        ("trend", "Peramalan & Evaluasi ML"),
     ]
     if role in ("Owner", "Admin Gudang"):
-        menu_opsi.append(("📲", "Order Kulakan WhatsApp"))
+        menu_opsi.append(("wa", "Order Kulakan WhatsApp"))
 
     menu_opsi.extend(
         [
-            ("🤖", "Asisten AI & Konsultan"),
-            ("⚙️", "Tim, Parameter & Privasi"),
-            ("📘", "Model Card & Panduan"),
+            ("ai", "Asisten AI & Konsultan"),
+            ("gear", "Tim, Parameter & Privasi"),
+            ("book", "Model Card & Panduan"),
         ]
     )
 
     daftar_nama_menu = [nama for _, nama in menu_opsi]
+
+    # Baca perpindahan menu dari query parameter URL (?nav=...)
+    nav_param = st.query_params.get("nav", None)
+    if nav_param in daftar_nama_menu:
+        st.session_state["halaman_aktif"] = nav_param
+
     if (
         "halaman_aktif" not in st.session_state
         or st.session_state["halaman_aktif"] not in daftar_nama_menu
@@ -61,83 +68,27 @@ def main():
 
     halaman_aktif = st.session_state["halaman_aktif"]
 
-    # =========================================================
-    # 1. SIDEBAR DRAWER
-    # =========================================================
+    # 1. Sidebar Drawer (Profil + Menu Pil HTML Murni + Logout)
     tampilkan_profil_toko(
         store_name=user["store_name"],
         user_name=user["full_name"],
         role=role,
     )
-
-    st.sidebar.markdown(
-        '<p class="sp-nav-section-title">MENU UTAMA</p>',
-        unsafe_allow_html=True,
-    )
-
-    for ikon, nama_menu in menu_opsi:
-        is_aktif = halaman_aktif == nama_menu
-        st.sidebar.button(
-            f"{ikon}  {nama_menu}",
-            key=f"nav_side_{nama_menu}",
-            type="primary" if is_aktif else "secondary",
-            use_container_width=True,
-            on_click=_pindah_halaman,
-            args=(nama_menu,),
-        )
+    tampilkan_menu_sidebar(menu_opsi, halaman_aktif)
 
     st.sidebar.markdown("---")
     st.sidebar.caption(f"🔑 Kode Undangan Toko: **{user['invite_code']}**")
 
-    if st.sidebar.button(
-        "🚪 Keluar Akun (Logout)",
-        key="btn_logout_sidebar",
-        type="secondary",
-        use_container_width=True,
-    ):
+    if st.sidebar.button("🚪 Keluar Akun (Logout)", use_container_width=True):
         st.session_state["user"] = None
         st.session_state.pop("halaman_aktif", None)
+        st.query_params.clear()
         st.rerun()
 
-    # =========================================================
-    # 2. TOP BAR GELAP PENUH (Penanda .sp-topbar-brand di kolom 1)
-    # =========================================================
-    col_brand, col_quick1, col_quick2 = st.columns([5.6, 2.0, 2.4])
-    with col_brand:
-        st.markdown(
-            """
-            <div class="sp-topbar-brand">
-                <span class="sp-topbar-logo">📦</span>
-                <div>
-                    <div class="sp-topbar-title">StokPintar UMKM <span class="sp-topbar-tag">UMKM</span></div>
-                    <div class="sp-topbar-sub">Klik ikon <b>☰</b> di kiri atas untuk membuka laci menu lengkap</div>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with col_quick1:
-        st.button(
-            "📊 Dasbor",
-            key="top_dash",
-            type="secondary",
-            use_container_width=True,
-            on_click=_pindah_halaman,
-            args=("Dasbor Ringkasan",),
-        )
-    with col_quick2:
-        st.button(
-            "📈 Simulasi Prediksi",
-            key="top_pred",
-            type="secondary",
-            use_container_width=True,
-            on_click=_pindah_halaman,
-            args=("Peramalan & Evaluasi ML",),
-        )
+    # 2. Top Navigation Bar Gelap Penuh
+    tampilkan_topbar()
 
-    # =========================================================
-    # 3. KONTEN HALAMAN AKTIF
-    # =========================================================
+    # 3. Konten Halaman Aktif
     if halaman_aktif == "Dasbor Ringkasan":
         render_dashboard_page(user)
     elif halaman_aktif == "Input & Stok Gudang":
@@ -153,33 +104,18 @@ def main():
     elif halaman_aktif == "Model Card & Panduan":
         render_info_model_page(user)
 
-    # =========================================================
-    # 4. BOTTOM DOCK GELAP MELAYANG
-    # =========================================================
-    st.markdown('<div class="sp-bottom-spacer"></div>', unsafe_allow_html=True)
-
+    # 4. Bottom Navigation Dock Gelap Melayang
     tab_bawah = [
-        ("📊 Dasbor", "Dasbor Ringkasan"),
-        ("📦 Stok", "Input & Stok Gudang"),
-        ("📈 Prediksi", "Peramalan & Evaluasi ML"),
+        ("chart", "Dasbor", "Dasbor Ringkasan"),
+        ("box", "Stok", "Input & Stok Gudang"),
+        ("trend", "Prediksi", "Peramalan & Evaluasi ML"),
         (
-            "📲 Order WA" if role in ("Owner", "Admin Gudang") else "🤖 Asisten AI",
+            "wa" if role in ("Owner", "Admin Gudang") else "ai",
+            "Order WA" if role in ("Owner", "Admin Gudang") else "Asisten AI",
             "Order Kulakan WhatsApp" if role in ("Owner", "Admin Gudang") else "Asisten AI & Konsultan",
         ),
     ]
-    cols_bawah = st.columns(len(tab_bawah))
-    for idx, (label_tab, target_tab) in enumerate(tab_bawah):
-        with cols_bawah[idx]:
-            if idx == 0:
-                st.markdown('<span class="sp-dock-flag"></span>', unsafe_allow_html=True)
-            st.button(
-                label_tab,
-                key=f"bottom_nav_{target_tab}",
-                type="primary" if halaman_aktif == target_tab else "secondary",
-                use_container_width=True,
-                on_click=_pindah_halaman,
-                args=(target_tab,),
-            )
+    tampilkan_bottom_dock(tab_bawah, halaman_aktif)
 
 
 if __name__ == "__main__":
