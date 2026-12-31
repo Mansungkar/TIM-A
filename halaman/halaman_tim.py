@@ -53,7 +53,11 @@ def render_team_settings_page(user: dict):
         )
 
         # Form ubah peran atau nonaktifkan staf (selain akun Owner sendiri)
-        staf_df = df_members[df_members["user_id"] != user["user_id"]]
+        current_user_id = user.get("user_id")
+        if current_user_id is not None and not df_members.empty and "user_id" in df_members.columns:
+            staf_df = df_members[df_members["user_id"] != current_user_id]
+        else:
+            staf_df = df_members.copy()
         if not staf_df.empty:
             st.markdown("---")
             st.subheader("Ubah Peran atau Status Akun Staf")

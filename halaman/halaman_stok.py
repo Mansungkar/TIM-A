@@ -113,43 +113,104 @@ def render_stock_page(user: dict):
 
     # TAB 2: KELOLA & EDIT STOK FISIK GUDANG
     with tab_stok_fisik:
-        df_stock = load_current_stock(store_id)
+        is_demo = bool(user.get("is_demo"))
+        state_key = f"stok_draft_{store_id}"
 
-        if role == "Kasir":
-            st.info("Mode Lihat Saja (Kasir): Anda dapat memeriksa sisa stok gudang tanpa mengubah angka.")
-            if df_stock.empty:
-                st.warning("Daftar stok masih kosong.")
+        if state_key not in st.session_state:
+            if is_demo:
+                df_stock = pd.DataFrame(
+                    [
+                        {"sku": "BRG-001", "nama_produk": "Kopi Arabika 1kg", "stok_saat_ini": 8.0, "harga_beli": 85000.0},
+                        {"sku": "BRG-002", "nama_produk": "Gula Aren Cair", "stok_saat_ini": 24.0, "harga_beli": 22000.0},
+                        {"sku": "BRG-003", "nama_produk": "Susu UHT 1L", "stok_saat_ini": 5.0, "harga_beli": 18000.0},
+                    ]
+                )
             else:
-                st.dataframe(df_stock, use_container_width=True, hide_index=True)
-            return
+                df_stock = load_current_stock(store_id)
 
-        st.markdown(
-            "Ubah angka **Stok Saat Ini** atau **Harga Beli** langsung di tabel bawah (atau tambah baris produk baru), "
-            "lalu klik **Simpan Perubahan Stok**."
+            if df_stock.empty:
+                df_stock = pd.DataFrame(
+                    [{"sku": "BRG-001", "nama_produk": "Contoh Produk 1", "stok_saat_ini": 20.0, "harga_beli": 15000.0}]
+                )
+            st.session_state[state_key] = df_stock[["sku", "nama_produk", "stok_saat_ini", "harga_beli"]].copy()
+
+        df_master = st.session_state[state_key].copy()
+        df_master["status_stok"] = df_master["stok_saat_ini"].apply(
+            lambda x: "🚨 Kritis" if float(x) <= 10.0 else "✅ Aman"
         )
 
-        if df_stock.empty:
-            df_editor_init = pd.DataFrame(
-                [{"sku": "BRG-001", "nama_produk": "Contoh Produk 1", "stok_saat_ini": 20.0, "harga_beli": 15000.0}]
-            )
-        else:
-            df_editor_init = df_stock[["sku", "nama_produk", "stok_saat_ini", "harga_beli"]].copy()
+        # Cari & Filter
+        col_cari, col_filter, col_reload = st.columns([2.5, 1.5, 1])
+        keyword = col_cari.text_input("Cari Nama / SKU", placeholder="Contoh: Kopi atau BRG-001")
+        filter_mode = col_filter.selectbox("Filter Status", ["Semua Barang", "Hanya Barang Kritis"])
+        with col_reload:
+            st.write("")
+            if st.button("🔄 Muat Ulang DB", use_container_width=True) and not is_demo:
+                df_db = load_current_stock(store_id)
+                if not df_db.empty:
+                    st.session_state[state_key] = df_db[["sku", "nama_produk", "stok_saat_ini", "harga_beli"]].copy()
+                    st.rerun()
 
-        edited_df = st.data_editor(
-            df_editor_init,
-            num_rows="dynamic",
+        mask = pd.Series(True, index=df_master.index)
+        if keyword.strip():
+            q = keyword.strip().lower()
+            mask &= (
+                df_master["nama_produk"].astype(str).str.lower().str.contains(q, na=False)
+                | df_master["sku"].astype(str).str.lower().str.contains(q, na=False)
+            )
+        if filter_mode == "Hanya Barang Kritis":
+            mask &= df_master["status_stok"] == "🚨 Kritis"
+
+        df_view = df_master.loc[mask, ["sku", "nama_produk", "stok_saat_ini", "harga_beli", "status_stok"]].copy()
+
+        if role == "Kasir":
+            st.info("Mode Kasir: Anda bisa mengedit **Stok Saat Ini** sebagai draf sesi (tersimpan saat rerun `R`).")
+            disabled_cols = ["sku", "nama_produk", "harga_beli", "status_stok"]
+            num_rows_mode = "fixed"
+        else:
+            disabled_cols = ["status_stok"]
+            num_rows_mode = "dynamic"
+
+        edited_view = st.data_editor(
+            df_view,
+            num_rows=num_rows_mode,
             use_container_width=True,
             hide_index=True,
+            disabled=disabled_cols,
+            key=f"editor_stok_{store_id}_{role}",
             column_config={
                 "sku": st.column_config.TextColumn("Kode SKU", required=True),
                 "nama_produk": st.column_config.TextColumn("Nama Produk", required=True),
                 "stok_saat_ini": st.column_config.NumberColumn("Stok Saat Ini (Unit)", min_value=0.0, step=1.0, required=True),
                 "harga_beli": st.column_config.NumberColumn("Harga Beli / Modal (Rp)", min_value=0.0, step=500.0),
+                "status_stok": st.column_config.TextColumn("Status"),
             },
         )
 
+        # Sinkronkan edit ke session_state agar tahan tekan R / pindah filter
+        stok_map = dict(zip(edited_view["sku"], edited_view["stok_saat_ini"]))
+        harga_map = dict(zip(edited_view["sku"], edited_view["harga_beli"]))
+        berubah = False
+        for idx, row in st.session_state[state_key].iterrows():
+            sku_val = row["sku"]
+            if sku_val in stok_map:
+                new_stok = float(stok_map[sku_val])
+                new_harga = float(harga_map[sku_val])
+                if float(row["stok_saat_ini"]) != new_stok or (role != "Kasir" and float(row["harga_beli"]) != new_harga):
+                    st.session_state[state_key].at[idx, "stok_saat_ini"] = new_stok
+                    if role != "Kasir":
+                        st.session_state[state_key].at[idx, "harga_beli"] = new_harga
+                    berubah = True
+
+        if berubah:
+            st.rerun()
+
+        if role == "Kasir":
+            st.caption("Hubungi Owner/Admin Gudang untuk commit permanen ke database toko.")
+            return
+
         if st.button("💾 Simpan Perubahan Stok Gudang", type="primary"):
-            bersih_stok = edited_df.dropna(subset=["sku", "nama_produk"]).copy()
+            bersih_stok = st.session_state[state_key].dropna(subset=["sku", "nama_produk"]).copy()
             bersih_stok["sku"] = bersih_stok["sku"].astype(str).str.strip().str.upper()
             bersih_stok["nama_produk"] = bersih_stok["nama_produk"].astype(str).str.strip()
             bersih_stok["stok_saat_ini"] = pd.to_numeric(bersih_stok["stok_saat_ini"], errors="coerce").fillna(0.0)
@@ -157,7 +218,9 @@ def render_stock_page(user: dict):
 
             if bersih_stok.empty:
                 st.warning("Tidak ada baris produk valid untuk disimpan.")
+            elif is_demo:
+                st.success("✅ Draf stok mode demo tersimpan di `session_state`.")
             else:
                 upsert_stock_items(store_id, bersih_stok)
-                st.success("✅ Stok fisik gudang berhasil diperbarui!")
+                st.success("✅ Stok fisik gudang berhasil diperbarui ke database!")
                 st.rerun()
