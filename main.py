@@ -100,41 +100,40 @@ def main():
         st.rerun()
 
     # =========================================================
-    # 2. TOP BAR GELAP PENUH
+    # 2. TOP BAR GELAP PENUH (Penanda .sp-topbar-brand di kolom 1)
     # =========================================================
-    with st.container(key="sp_topbar_box"):
-        col_brand, col_quick1, col_quick2 = st.columns([5.6, 2.0, 2.4])
-        with col_brand:
-            st.markdown(
-                """
-                <div class="sp-topbar-brand">
-                    <span class="sp-topbar-logo">📦</span>
-                    <div>
-                        <div class="sp-topbar-title">StokPintar UMKM <span class="sp-topbar-tag">UMKM</span></div>
-                        <div class="sp-topbar-sub">Klik ikon <b>☰</b> di kiri atas untuk membuka laci menu lengkap</div>
-                    </div>
+    col_brand, col_quick1, col_quick2 = st.columns([5.6, 2.0, 2.4])
+    with col_brand:
+        st.markdown(
+            """
+            <div class="sp-topbar-brand">
+                <span class="sp-topbar-logo">📦</span>
+                <div>
+                    <div class="sp-topbar-title">StokPintar UMKM <span class="sp-topbar-tag">UMKM</span></div>
+                    <div class="sp-topbar-sub">Klik ikon <b>☰</b> di kiri atas untuk membuka laci menu lengkap</div>
                 </div>
-                """,
-                unsafe_allow_html=True,
-            )
-        with col_quick1:
-            st.button(
-                "📊 Dasbor",
-                key="top_dash",
-                type="secondary",
-                use_container_width=True,
-                on_click=_pindah_halaman,
-                args=("Dasbor Ringkasan",),
-            )
-        with col_quick2:
-            st.button(
-                "📈 Simulasi Prediksi",
-                key="top_pred",
-                type="secondary",
-                use_container_width=True,
-                on_click=_pindah_halaman,
-                args=("Peramalan & Evaluasi ML",),
-            )
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with col_quick1:
+        st.button(
+            "📊 Dasbor",
+            key="top_dash",
+            type="secondary",
+            use_container_width=True,
+            on_click=_pindah_halaman,
+            args=("Dasbor Ringkasan",),
+        )
+    with col_quick2:
+        st.button(
+            "📈 Simulasi Prediksi",
+            key="top_pred",
+            type="secondary",
+            use_container_width=True,
+            on_click=_pindah_halaman,
+            args=("Peramalan & Evaluasi ML",),
+        )
 
     # =========================================================
     # 3. KONTEN HALAMAN AKTIF
@@ -168,18 +167,19 @@ def main():
             "Order Kulakan WhatsApp" if role in ("Owner", "Admin Gudang") else "Asisten AI & Konsultan",
         ),
     ]
-    with st.container(key="sp_bottom_dock"):
-        cols_bawah = st.columns(len(tab_bawah))
-        for idx, (label_tab, target_tab) in enumerate(tab_bawah):
-            with cols_bawah[idx]:
-                st.button(
-                    label_tab,
-                    key=f"bottom_nav_{target_tab}",
-                    type="primary" if halaman_aktif == target_tab else "secondary",
-                    use_container_width=True,
-                    on_click=_pindah_halaman,
-                    args=(target_tab,),
-                )
+    cols_bawah = st.columns(len(tab_bawah))
+    for idx, (label_tab, target_tab) in enumerate(tab_bawah):
+        with cols_bawah[idx]:
+            if idx == 0:
+                st.markdown('<span class="sp-dock-flag"></span>', unsafe_allow_html=True)
+            st.button(
+                label_tab,
+                key=f"bottom_nav_{target_tab}",
+                type="primary" if halaman_aktif == target_tab else "secondary",
+                use_container_width=True,
+                on_click=_pindah_halaman,
+                args=(target_tab,),
+            )
 
 
 if __name__ == "__main__":

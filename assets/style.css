@@ -1,5 +1,5 @@
 /* =========================================================
-   STOKPINTAR UMKM — PRO SAAS UI (EXACT REFERENCE THEME)
+   STOKPINTAR UMKM — PRO SAAS UI (FIXED SELECTORS)
    ========================================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -7,8 +7,6 @@
 :root {
     --bg-app: #E2E8F0;
     --bg-card: #FFFFFF;
-    --bg-dark-frame: #0F172A;
-    --bg-dark-surface: #1E293B;
     --text-main: #0F172A;
     --text-muted: #64748B;
     --border-color: #CBD5E1;
@@ -28,7 +26,7 @@ html, body, [class*="css"] {
 /* Header Streamlit Gelap Menyatu */
 header[data-testid="stHeader"] {
     background-color: #0F172A !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 header[data-testid="stHeader"] * {
@@ -42,7 +40,7 @@ header[data-testid="stHeader"] * {
 }
 
 .block-container {
-    padding-top: 3.2rem !important;
+    padding-top: 3.3rem !important;
     max-width: 1280px !important;
 }
 
@@ -71,15 +69,16 @@ div[data-baseweb="notification"] span {
 }
 
 /* =========================================================
-   1. TOP NAVIGATION BAR (.st-key-sp_topbar_box)
+   1. TOP NAVIGATION BAR (stHorizontalBlock berisi .sp-topbar-brand)
    ========================================================= */
-.st-key-sp_topbar_box {
+div[data-testid="stHorizontalBlock"]:has(.sp-topbar-brand) {
     background: linear-gradient(90deg, #0F172A 0%, #162033 100%) !important;
     padding: 0.85rem 1.35rem !important;
     border-radius: 14px !important;
     margin-bottom: 1.15rem !important;
-    border: 1px solid rgba(148, 163, 184, 0.18) !important;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2) !important;
+    border: 1px solid rgba(148, 163, 184, 0.2) !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22) !important;
+    align-items: center !important;
 }
 
 .sp-topbar-brand {
@@ -94,7 +93,7 @@ div[data-baseweb="notification"] span {
     justify-content: center;
     width: 40px;
     height: 40px;
-    background: rgba(37, 99, 235, 0.22);
+    background: rgba(37, 99, 235, 0.24);
     border: 1px solid rgba(96, 165, 250, 0.45);
     border-radius: 10px;
     font-size: 1.2rem;
@@ -128,28 +127,27 @@ div[data-baseweb="notification"] span {
     color: #E2E8F0 !important;
 }
 
-/* Tombol Aksi Cepat di Top Bar */
-.st-key-sp_topbar_box button {
+div[data-testid="stHorizontalBlock"]:has(.sp-topbar-brand) button {
     background-color: #1E293B !important;
-    border: 1px solid rgba(148, 163, 184, 0.28) !important;
+    border: 1px solid rgba(148, 163, 184, 0.3) !important;
     border-radius: 10px !important;
-    padding: 0.5rem 0.9rem !important;
+    padding: 0.52rem 0.9rem !important;
     box-shadow: none !important;
 }
 
-.st-key-sp_topbar_box button p,
-.st-key-sp_topbar_box button span {
+div[data-testid="stHorizontalBlock"]:has(.sp-topbar-brand) button p,
+div[data-testid="stHorizontalBlock"]:has(.sp-topbar-brand) button span {
     color: #F1F5F9 !important;
     font-weight: 600 !important;
 }
 
-.st-key-sp_topbar_box button:hover {
+div[data-testid="stHorizontalBlock"]:has(.sp-topbar-brand) button:hover {
     background-color: #2563EB !important;
     border-color: #60A5FA !important;
 }
 
 /* =========================================================
-   2. SIDEBAR DRAWER & PROFIL TOKO
+   2. SIDEBAR DRAWER & PIL MENU LEBAR PENUH
    ========================================================= */
 section[data-testid="stSidebar"] {
     background-color: #0F172A !important;
@@ -168,7 +166,7 @@ section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] {
 
 .sp-store-box {
     background: #1E293B;
-    border: 1px solid rgba(148, 163, 184, 0.2);
+    border: 1px solid rgba(148, 163, 184, 0.22);
     border-radius: 12px;
     padding: 1rem 1.05rem;
     margin-bottom: 1rem;
@@ -219,35 +217,41 @@ section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] {
     text-transform: uppercase;
 }
 
-/* Semua Tombol Menu di Sidebar (Pil Gelap Lebar Penuh Rata Kiri) */
-section[data-testid="stSidebar"] button {
+/* Paksa wrapper stButton di sidebar melebar 100% */
+section[data-testid="stSidebar"] div[data-testid="stButton"],
+section[data-testid="stSidebar"] .stButton {
     width: 100% !important;
+    display: block !important;
+}
+
+section[data-testid="stSidebar"] div[data-testid="stButton"] > button,
+section[data-testid="stSidebar"] .stButton > button {
+    width: 100% !important;
+    min-width: 100% !important;
+    display: flex !important;
     justify-content: flex-start !important;
     text-align: left !important;
-    padding: 0.62rem 0.9rem !important;
+    padding: 0.65rem 0.95rem !important;
     border-radius: 10px !important;
     font-size: 0.88rem !important;
     font-weight: 600 !important;
-    margin-bottom: 0.18rem !important;
+    margin-bottom: 0.2rem !important;
     background-color: #1E293B !important;
-    border: 1px solid rgba(148, 163, 184, 0.18) !important;
+    border: 1px solid rgba(148, 163, 184, 0.2) !important;
     box-shadow: none !important;
     transition: all 0.18s ease !important;
 }
 
-section[data-testid="stSidebar"] button p,
-section[data-testid="stSidebar"] button span {
+section[data-testid="stSidebar"] div[data-testid="stButton"] > button p,
+section[data-testid="stSidebar"] .stButton > button p {
     color: #E2E8F0 !important;
+    margin: 0 !important;
 }
 
-section[data-testid="stSidebar"] button:hover {
+section[data-testid="stSidebar"] div[data-testid="stButton"] > button:hover,
+section[data-testid="stSidebar"] .stButton > button:hover {
     background-color: #27354F !important;
-    border-color: rgba(96, 165, 250, 0.45) !important;
-}
-
-section[data-testid="stSidebar"] button:hover p,
-section[data-testid="stSidebar"] button:hover span {
-    color: #FFFFFF !important;
+    border-color: rgba(96, 165, 250, 0.5) !important;
 }
 
 /* Menu Aktif di Sidebar (Biru Menyala Penuh) */
@@ -263,25 +267,23 @@ section[data-testid="stSidebar"] button[kind="primary"] p {
     color: #FFFFFF !important;
 }
 
-/* Khusus Tombol Logout (.st-key-btn_logout_sidebar) */
-.st-key-btn_logout_sidebar button {
+/* Tombol Logout Paling Bawah di Sidebar */
+section[data-testid="stSidebar"] div[data-testid="stElementContainer"]:last-of-type button {
     background-color: rgba(220, 38, 38, 0.16) !important;
     border: 1px solid rgba(248, 113, 113, 0.45) !important;
     justify-content: center !important;
     margin-top: 0.35rem !important;
 }
 
-.st-key-btn_logout_sidebar button p,
-.st-key-btn_logout_sidebar button span {
+section[data-testid="stSidebar"] div[data-testid="stElementContainer"]:last-of-type button p {
     color: #FCA5A5 !important;
 }
 
-.st-key-btn_logout_sidebar button:hover {
+section[data-testid="stSidebar"] div[data-testid="stElementContainer"]:last-of-type button:hover {
     background-color: #DC2626 !important;
 }
 
-.st-key-btn_logout_sidebar button:hover p,
-.st-key-btn_logout_sidebar button:hover span {
+section[data-testid="stSidebar"] div[data-testid="stElementContainer"]:last-of-type button:hover p {
     color: #FFFFFF !important;
 }
 
@@ -439,27 +441,56 @@ div[data-testid="stDataEditor"] {
 }
 
 /* =========================================================
-   6. BOTTOM NAVIGATION DOCK (.st-key-sp_bottom_dock)
+   6. BOTTOM NAVIGATION DOCK (stHorizontalBlock berisi .sp-dock-flag)
    ========================================================= */
 .sp-bottom-spacer {
     height: 4.8rem;
 }
 
-.st-key-sp_bottom_dock {
+div[data-testid="stHorizontalBlock"]:has(.sp-dock-flag) {
     position: fixed !important;
     bottom: 0.85rem !important;
     left: 50% !important;
     transform: translateX(-50%) !important;
     width: min(640px, 92vw) !important;
     background: #0F172A !important;
-    border: 1px solid rgba(148, 163, 184, 0.28) !important;
+    border: 1px solid rgba(148, 163, 184, 0.3) !important;
     border-radius: 16px !important;
     padding: 0.45rem 0.55rem !important;
-    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.38) !important;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.4) !important;
     z-index: 999 !important;
+    align-items: center !important;
 }
 
 /* Tab Tidak Aktif di Bottom Dock (Gelap) */
-.st-key-sp_bottom_dock button {
+div[data-testid="stHorizontalBlock"]:has(.sp-dock-flag) button {
     background-color: transparent !important;
-    border: 
+    border: 1px solid transparent !important;
+    border-radius: 11px !important;
+    padding: 0.5rem 0.6rem !important;
+    font-size: 0.84rem !important;
+    box-shadow: none !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.sp-dock-flag) button p,
+div[data-testid="stHorizontalBlock"]:has(.sp-dock-flag) button span {
+    color: #CBD5E1 !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.sp-dock-flag) button:hover {
+    background-color: #1E293B !important;
+}
+
+/* Tab Aktif di Bottom Dock (Putih Bersih) */
+div[data-testid="stHorizontalBlock"]:has(.sp-dock-flag) button[data-testid="stBaseButton-primary"],
+div[data-testid="stHorizontalBlock"]:has(.sp-dock-flag) button[kind="primary"] {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.sp-dock-flag) button[data-testid="stBaseButton-primary"] p,
+div[data-testid="stHorizontalBlock"]:has(.sp-dock-flag) button[kind="primary"] p {
+    color: #0F172A !important;
+    font-weight: 700 !important;
+}
