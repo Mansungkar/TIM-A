@@ -8,7 +8,7 @@ from backend.tampilan import tampilkan_banner, tampilkan_kpi
 
 
 def render_dashboard_page(user: dict):
-    """Menampilkan halaman Ringkasan Bisnis, KPI Inventaris, dan Peringatan Stok Kritis."""
+    """Menampilkan halaman Ringkasan Bisnis, KPI Inventaris, dan Filter Peringatan Stok Kritis."""
     store_id = user["store_id"]
     store_name = user["store_name"]
     lead_time = int(user.get("lead_time_days", 3))
@@ -17,7 +17,7 @@ def render_dashboard_page(user: dict):
     tampilkan_banner(
         badge=f"RINGKASAN OPERASIONAL • {store_name.upper()}",
         title="Dasbor Pemantauan Inventaris",
-        subtitle="Pantau kesehatan stok gudang, prioritas barang kritis, dan dampak efisiensi biaya kulakan secara real-time.",
+        subtitle="Pantau kesehatan stok gudang, filter cepat barang kritis, dan dampak efisiensi biaya kulakan secara real-time.",
     )
 
     df_sales = load_sales_data(store_id)
@@ -26,11 +26,11 @@ def render_dashboard_page(user: dict):
     if df_sales.empty or df_stock.empty:
         st.info(
             "📭 **Belum ada data transaksi atau stok untuk toko ini.**\n\n"
-            "Silakan masuk ke menu **📦 Input & Stok Gudang** di sebelah kiri untuk mengunggah file CSV/Excel penjualan."
+            "Silakan buka menu **📦 Input & Stok Gudang** (klik **☰** di kiri atas atau tab **📦 Stok** di bawah) untuk mengunggah file CSV/Excel penjualan."
         )
         return
 
-    col_opt1, col_opt2 = st.columns([1.5, 2.5])
+    col_opt1, col_opt2 = st.columns([1.6, 2.4])
     with col_opt1:
         horizon_hari = st.selectbox(
             "Periode Proyeksi Kebutuhan",
@@ -55,8 +55,10 @@ def render_dashboard_page(user: dict):
     total_sku = len(df_rekom)
     jml_kritis = int((df_rekom["Status"] == "KRITIS (Segera Order)").sum())
     jml_restock = int((df_rekom["Status"] == "PERLU RESTOCK").sum())
+    jml_aman = int((df_rekom["Status"] == "AMAN").sum())
     total_biaya = float(df_rekom["Estimasi Biaya (Rp)"].sum())
 
+    # 4 Kartu KPI Sejajar
     k1, k2, k3, k4 = st.columns(4)
     with k1:
         tampilkan_kpi(
@@ -91,6 +93,7 @@ def render_dashboard_page(user: dict):
 
     st.markdown("---")
 
+    # Header & Tombol Unduh Excel
     col_head, col_dl = st.columns([3, 1])
     with col_head:
         st.subheader("🚨 Daftar Prioritas Stok & Rekomendasi Belanja")
@@ -104,8 +107,48 @@ def render_dashboard_page(user: dict):
             use_container_width=True,
         )
 
+    # Baris Filter Status Pil Cepat + Pencarian Produk (Ala StockPredict)
+    if "filter_status_dash" not in st.session_state:
+        st.session_state["filter_status_dash"] = "Semua"
+
+    f1, f2, f3, f4, f_search = st.columns([1.1, 1.2, 1.4, 1.1, 2.2])
+    opsi_filter = [
+        ("Semua", f"Semua ({total_sku})"),
+        ("KRITIS (Segera Order)", f"🔴 Kritis ({jml_kritis})"),
+        ("PERLU RESTOCK", f"🟡 Restock ({jml_restock})"),
+        ("AMAN", f"🟢 Aman ({jml_aman})"),
+    ]
+    for col_btn, (kode_status, label_btn) in zip([f1, f2, f3, f4], opsi_filter):
+        with col_btn:
+            if st.button(
+                label_btn,
+                key=f"btn_filter_{kode_status}",
+                type="primary" if st.session_state["filter_status_dash"] == kode_status else "secondary",
+                use_container_width=True,
+            ):
+                st.session_state["filter_status_dash"] = kode_status
+                st.rerun()
+
+    with f_search:
+        kata_cari = st.text_input(
+            "Cari SKU / Produk",
+            placeholder="🔍 Cari nama produk atau SKU...",
+            label_visibility="collapsed",
+        )
+
+    # Terapkan Filter ke Tabel
+    df_tampil = df_rekom.copy()
+    if st.session_state["filter_status_dash"] != "Semua":
+        df_tampil = df_tampil[df_tampil["Status"] == st.session_state["filter_status_dash"]]
+    if kata_cari.strip():
+        q = kata_cari.strip().lower()
+        df_tampil = df_tampil[
+            df_tampil["Nama Produk"].str.lower().str.contains(q, na=False)
+            | df_tampil["SKU"].str.lower().str.contains(q, na=False)
+        ]
+
     st.dataframe(
-        df_rekom,
+        df_tampil,
         use_container_width=True,
         hide_index=True,
         column_config={

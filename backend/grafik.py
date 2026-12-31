@@ -1,6 +1,5 @@
-from typing import Dict
+from typing import Dict, Optional
 
-import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
@@ -12,11 +11,12 @@ def buat_grafik_prediksi(
     nama_produk: str,
     model_dipakai: str,
     hari_histori_tampil: int = 90,
+    safety_stock_harian: Optional[float] = None,
 ) -> go.Figure:
     """
     Membuat grafik interaktif bergaya IHSG / Market Terminal dengan:
     1. Kurva utama hijau/merah (otomatis mendeteksi apakah tren sedang naik atau turun)
-    2. Garis acuan baseline (titik buka periode)
+    2. Garis acuan baseline (titik buka periode) & garis Safety Stock harian
     3. Garis proyeksi masa depan + pita Tingkat Kepercayaan 95% (Confidence Interval)
     4. Sub-panel histogram volume harian (hijau = naik dari hari sebelumnya, merah = turun)
     5. Tombol filter rentang waktu cepat (7H, 14H, 1B, 3B, Semua)
@@ -54,7 +54,7 @@ def buat_grafik_prediksi(
             y=hist["terjual"],
             mode="lines",
             name="Aktual Penjualan",
-            line=dict(color=warna_utama, width=2.2),
+            line=dict(color=warna_utama, width=2.3, shape="spline", smoothing=0.35),
             fill="tozeroy",
             fillcolor=warna_area,
             hovertemplate="<b>%{x|%d %b %Y}</b><br>Terjual: <b>%{y:.1f} unit</b><extra></extra>",
@@ -75,6 +75,20 @@ def buat_grafik_prediksi(
         row=1,
         col=1,
     )
+
+    # Garis Ambang Safety Stock Harian (Ala StockPredict Market View)
+    if safety_stock_harian is not None and safety_stock_harian > 0:
+        fig.add_hline(
+            y=safety_stock_harian,
+            line_dash="dashdot",
+            line_color="#D97706",
+            line_width=1.4,
+            annotation_text=f"Batas Aman Harian: {safety_stock_harian:.1f} unit",
+            annotation_position="bottom left",
+            annotation_font=dict(size=11, color="#B45309"),
+            row=1,
+            col=1,
+        )
 
     # 3. Proyeksi Masa Depan + Pita Confidence Interval 95%
     if not df_forecast.empty:
@@ -121,7 +135,7 @@ def buat_grafik_prediksi(
                 y=fc_plot["prediksi"],
                 mode="lines+markers",
                 name=f"Proyeksi ({model_dipakai.split(' (')[0]})",
-                line=dict(color="#2563EB", width=2.5, dash="dash"),
+                line=dict(color="#2563EB", width=2.6, dash="dash"),
                 marker=dict(size=5, color="#1D4ED8"),
                 hovertemplate="<b>%{x|%d %b %Y}</b><br>Prediksi: <b>%{y:.1f} unit</b><extra></extra>",
             ),
@@ -159,8 +173,10 @@ def buat_grafik_prediksi(
         ),
         hovermode="x unified",
         template="plotly_white",
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-        margin=dict(l=15, r=20, t=65, b=20),
+        margin=dict(l=15, r=20, t=70, b=20),
         height=470,
         xaxis=dict(
             rangeselector=dict(
@@ -173,7 +189,7 @@ def buat_grafik_prediksi(
                 ]),
                 bgcolor="#F1F5F9",
                 activecolor="#2563EB",
-                font=dict(size=11),
+                font=dict(size=11, color="#0F172A"),
             ),
             showspikes=True,
             spikemode="across",
@@ -229,21 +245,28 @@ def buat_grafik_feature_importance(importances: Dict[str, float]) -> go.Figure:
             x=skor_persen,
             y=fitur_labels,
             orientation="h",
-            marker=dict(color="#16A34A"),
-            text=[f"{s}%" for s in skor_persen],
+            marker=dict(
+                color=skor_persen,
+                colorscale=[[0, "#60A5FA"], [1, "#1D4ED8"]],
+            ),
+            text=[f" {s}%" for s in skor_persen],
             textposition="outside",
+            textfont=dict(color="#0F172A", weight="bold"),
         )
     )
 
     fig.update_layout(
         title=dict(
-            text="Faktor Penentu Prediksi (Explainability / Feature Importance)",
+            text="Faktor Penggerak Prediksi (Explainability)",
             font=dict(size=15, color="#0F172A"),
         ),
         xaxis_title="Kontribusi Pengaruh (%)",
         yaxis_title="",
         template="plotly_white",
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        xaxis=dict(gridcolor="#F1F5F9", range=[0, max(skor_persen) * 1.18 if skor_persen else 100]),
         margin=dict(l=20, r=40, t=50, b=20),
-        height=340,
+        height=350,
     )
     return fig

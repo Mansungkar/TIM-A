@@ -109,12 +109,14 @@ def render_forecasting_page(user: dict):
             variant="red" if selisih_stok > 0 else "green",
         )
 
-    # Grafik Utama Gaya IHSG
+    # Grafik Utama Gaya IHSG + Garis Batas Aman Harian
+    batas_aman_harian = hasil["rata_harian"] * float(user.get("safety_factor", 1.5))
     fig_ihsg = buat_grafik_prediksi(
         df_histori=hasil["histori"],
         df_forecast=hasil["forecast"],
         nama_produk=nama_produk,
         model_dipakai=hasil["model_dipakai"],
+        safety_stock_harian=batas_aman_harian,
     )
     st.plotly_chart(fig_ihsg, use_container_width=True)
 
