@@ -7,6 +7,14 @@ from backend.model_prediksi import hitung_rekomendasi_restock_semua
 from backend.tampilan import tampilkan_banner, tampilkan_kpi
 
 
+def _ambil_stok_terbaru(store_id: str):
+    """Mengambil stok dari session_state jika ada edit aktif, atau dari database."""
+    state_key = f"stok_draft_{store_id}"
+    if state_key in st.session_state and not st.session_state[state_key].empty:
+        return st.session_state[state_key].copy()
+    return load_current_stock(store_id)
+
+
 def render_order_page(user: dict):
     """Menampilkan halaman Rekap Kulakan & Pembuatan Pesan Order WhatsApp ke Supplier."""
     store_id = user["store_id"]
@@ -31,7 +39,7 @@ def render_order_page(user: dict):
         return
 
     df_sales = load_sales_data(store_id)
-    df_stock = load_current_stock(store_id)
+    df_stock = _ambil_stok_terbaru(store_id)
 
     if df_sales.empty or df_stock.empty:
         st.info(
@@ -71,20 +79,6 @@ def render_order_page(user: dict):
         st.success("✅ **Semua stok barang dalam kondisi aman!** Tidak ada barang yang perlu dipesan saat ini.")
         return
 
-    # KPI Ringkas Order
-    total_item = len(df_order)
-    total_unit = int(df_order["Rekomendasi Restock"].sum())
-    total_tagihan = float(df_order["Estimasi Biaya (Rp)"].sum())
-
-    k1, k2, k3 = st.columns(3)
-    with k1:
-        tampilkan_kpi("Jenis Produk Dipesan", f"{total_item} SKU", "Sesuai filter prioritas", "blue")
-    with k2:
-        tampilkan_kpi("Total Kuantitas Belanja", f"{total_unit:,} Unit", f"Untuk {horizon_hari} hari", "amber")
-    with k3:
-        tampilkan_kpi("Estimasi Total Tagihan", f"Rp {total_tagihan:,.0f}", "Berdasarkan harga modal", "green")
-
-    st.markdown("---")
     st.subheader("1️⃣ Sesuaikan Jumlah Pesanan (Bisa Diedit Sebelum Dikirim)")
 
     edited_order = st.data_editor(
@@ -100,6 +94,27 @@ def render_order_page(user: dict):
 
     df_final_order = edited_order[edited_order["Rekomendasi Restock"] > 0].copy()
 
+    # KPI Dinamis: otomatis menghitung ulang setelah user mengedit kuantitas di tabel
+    total_item = len(df_final_order)
+    total_unit = int(df_final_order["Rekomendasi Restock"].sum()) if not df_final_order.empty else 0
+    total_tagihan = (
+        float((df_final_order["Rekomendasi Restock"] * df_final_order["Harga Beli"]).sum())
+        if not df_final_order.empty
+        else 0.0
+    )
+
+    k1, k2, k3 = st.columns(3)
+    with k1:
+        tampilkan_kpi("Jenis Produk Dipesan", f"{total_item} SKU", "Aktual sesuai tabel", "blue")
+    with k2:
+        tampilkan_kpi("Total Kuantitas Belanja", f"{total_unit:,} Unit", f"Untuk {horizon_hari} hari", "amber")
+    with k3:
+        tampilkan_kpi("Estimasi Total Tagihan", f"Rp {total_tagihan:,.0f}", "Otomatis terhitung ulang", "green")
+
+    if df_final_order.empty:
+        st.warning("⚠️ Semua kuantitas order diatur ke `0`. Isi minimal 1 produk untuk membuat pesan WhatsApp.")
+        return
+
     st.markdown("---")
     st.subheader("2️⃣ Buat & Kirim Pesan Order WhatsApp")
 
@@ -114,7 +129,6 @@ def render_order_page(user: dict):
                 )
                 st.session_state["draf_wa_aktif"] = draf
 
-    # Inisialisasi draf awal otomatis jika tombol belum diklik
     if "draf_wa_aktif" not in st.session_state:
         st.session_state["draf_wa_aktif"] = buat_draf_order_wa_ai(
             store_name=store_name,
@@ -134,7 +148,8 @@ def render_order_page(user: dict):
         placeholder="contoh: 6281234567890",
     )
 
-    pesan_encoded = urllib.parse.quote(pesan_wa)
+    pesan_bersih = pesan_wa.strip()
+    pesan_encoded = urllib.parse.quote(pesan_bersih)
     if nomor_tujuan.strip():
         nomor_bersih = "".join(filter(str.isdigit, nomor_tujuan))
         if nomor_bersih.startswith("0"):
@@ -147,4 +162,5 @@ def render_order_page(user: dict):
         label="📲 Buka WhatsApp & Kirim Pesanan Sekarang",
         url=link_wa,
         type="primary",
+        disabled=not bool(pesan_bersih),
     )

@@ -4,6 +4,7 @@ from backend.database import init_db
 from backend.tampilan import muat_css, tampilkan_profil_toko
 from halaman.halaman_ai import render_ai_page
 from halaman.halaman_beranda import render_dashboard_page
+from halaman.halaman_info_model import render_info_model_page
 from halaman.halaman_login import render_login_page
 from halaman.halaman_order import render_order_page
 from halaman.halaman_prediksi import render_forecasting_page
@@ -52,6 +53,7 @@ def main():
 
     menu_opsi.append("🤖 Asisten AI Lokal (Ollama)")
     menu_opsi.append("⚙️ Tim, Parameter & Privasi")
+    menu_opsi.append("📘 Model Card & Panduan")
 
     halaman_aktif = st.sidebar.radio(
         "Pilih Halaman:",
@@ -79,6 +81,8 @@ def main():
         render_ai_page(user)
     elif halaman_aktif == "⚙️ Tim, Parameter & Privasi":
         render_team_settings_page(user)
+    elif halaman_aktif == "📘 Model Card & Panduan":
+        render_info_model_page(user)
 
 
 if __name__ == "__main__":

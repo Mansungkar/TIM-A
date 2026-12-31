@@ -7,6 +7,14 @@ from backend.model_prediksi import DAFTAR_MODEL, jalankan_prediksi_sku
 from backend.tampilan import tampilkan_banner, tampilkan_kpi
 
 
+def _ambil_stok_terbaru(store_id: str):
+    """Mengambil stok dari session_state jika ada edit aktif, atau dari database."""
+    state_key = f"stok_draft_{store_id}"
+    if state_key in st.session_state and not st.session_state[state_key].empty:
+        return st.session_state[state_key].copy()
+    return load_current_stock(store_id)
+
+
 def render_forecasting_page(user: dict):
     """Menampilkan halaman Analisis Peramalan IHSG-Style, Perbandingan Model & Explainability."""
     store_id = user["store_id"]
@@ -19,7 +27,7 @@ def render_forecasting_page(user: dict):
     )
 
     df_sales = load_sales_data(store_id)
-    df_stock = load_current_stock(store_id)
+    df_stock = _ambil_stok_terbaru(store_id)
 
     if df_sales.empty:
         st.info(
@@ -89,7 +97,7 @@ def render_forecasting_page(user: dict):
         tampilkan_kpi(
             label="Stok Fisik Saat Ini",
             value=f"{stok_skrg:.1f} Unit",
-            subtitle="Tercatat di gudang",
+            subtitle="Sinkron dengan data gudang",
             variant="amber" if stok_skrg < hasil["total_prediksi"] else "blue",
         )
     with k4:
