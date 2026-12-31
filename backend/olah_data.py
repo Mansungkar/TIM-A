@@ -185,3 +185,22 @@ def siapkan_deret_waktu_sku(df, nama_produk, frekuensi="D"):
     )
     ts.columns = ["tanggal_transaksi", "jumlah_terjual"]
     return ts
+import io
+
+def ekspor_laporan_excel(df_prediksi, df_stok=None, ringkasan=None):
+    """Mengekspor data prediksi/stok ke format biner Excel (.xlsx) untuk tombol unduh."""
+    output = io.BytesIO()
+    with pd.ExcelWriter(output, engine="openpyxl") as writer:
+        if isinstance(df_prediksi, pd.DataFrame):
+            df_prediksi.to_excel(writer, sheet_name="Prediksi_dan_Order", index=False)
+        if isinstance(df_stok, pd.DataFrame):
+            df_stok.to_excel(writer, sheet_name="Data_Stok", index=False)
+        if isinstance(ringkasan, dict):
+            df_ringkas = pd.DataFrame([
+                {"Parameter": k, "Nilai": str(v)}
+                for k, v in ringkasan.items()
+                if not isinstance(v, pd.DataFrame)
+            ])
+            df_ringkas.to_excel(writer, sheet_name="Ringkasan", index=False)
+    output.seek(0)
+    return output.getvalue()
