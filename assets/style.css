@@ -1,5 +1,5 @@
 /* =========================================================
-   STOKPINTAR UMKM — PRO SAAS UI (DARK FRAME + LIGHT CANVAS)
+   STOKPINTAR UMKM — PRO SAAS UI (EXACT REFERENCE THEME)
    ========================================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -7,11 +7,9 @@
 :root {
     --bg-app: #E2E8F0;
     --bg-card: #FFFFFF;
-    --bg-input: #FFFFFF;
     --bg-dark-frame: #0F172A;
     --bg-dark-surface: #1E293B;
     --text-main: #0F172A;
-    --text-secondary: #334155;
     --text-muted: #64748B;
     --border-color: #CBD5E1;
     --shadow-card: 0 4px 16px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.05);
@@ -27,7 +25,7 @@ html, body, [class*="css"] {
     font-family: 'Inter', sans-serif;
 }
 
-/* Header atas Streamlit gelap menyatu dengan Top Bar */
+/* Header Streamlit Gelap Menyatu */
 header[data-testid="stHeader"] {
     background-color: #0F172A !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
@@ -37,26 +35,25 @@ header[data-testid="stHeader"] * {
     color: #F8FAFC !important;
 }
 
-/* Latar belakang utama */
+/* Latar Belakang Utama */
 .stApp {
     background-color: var(--bg-app) !important;
     color: var(--text-main) !important;
 }
 
-/* Hilangkan celah kosong berlebih di atas Top Bar */
 .block-container {
-    padding-top: 3.1rem !important;
+    padding-top: 3.2rem !important;
     max-width: 1280px !important;
 }
 
-/* Teks global selalu gelap & tajam di atas latar terang */
+/* Teks Global Konten Utama */
 .stApp h1, .stApp h2, .stApp h3, .stApp h4,
 .stApp p, .stApp span, .stApp label,
 .stApp li, .stApp div[data-testid="stMarkdownContainer"] {
     color: var(--text-main) !important;
 }
 
-/* Kotak Notifikasi (st.info, st.warning, st.success, st.error) */
+/* Kotak Notifikasi */
 div[data-testid="stNotification"],
 div[data-baseweb="notification"] {
     background-color: #FFFFFF !important;
@@ -74,16 +71,15 @@ div[data-baseweb="notification"] span {
 }
 
 /* =========================================================
-   1. TOP NAVIGATION BAR (DARK NAVY HEADER STRIP)
+   1. TOP NAVIGATION BAR (.st-key-sp_topbar_box)
    ========================================================= */
-div[data-testid="stVerticalBlock"]:has(.sp-topbar-anchor) > div:nth-child(2) {
-    background: linear-gradient(90deg, #0F172A 0%, #162033 100%);
-    padding: 0.85rem 1.35rem;
-    border-radius: 14px;
-    margin-bottom: 1.15rem;
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
-    align-items: center;
+.st-key-sp_topbar_box {
+    background: linear-gradient(90deg, #0F172A 0%, #162033 100%) !important;
+    padding: 0.85rem 1.35rem !important;
+    border-radius: 14px !important;
+    margin-bottom: 1.15rem !important;
+    border: 1px solid rgba(148, 163, 184, 0.18) !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2) !important;
 }
 
 .sp-topbar-brand {
@@ -98,7 +94,7 @@ div[data-testid="stVerticalBlock"]:has(.sp-topbar-anchor) > div:nth-child(2) {
     justify-content: center;
     width: 40px;
     height: 40px;
-    background: rgba(37, 99, 235, 0.2);
+    background: rgba(37, 99, 235, 0.22);
     border: 1px solid rgba(96, 165, 250, 0.45);
     border-radius: 10px;
     font-size: 1.2rem;
@@ -133,18 +129,21 @@ div[data-testid="stVerticalBlock"]:has(.sp-topbar-anchor) > div:nth-child(2) {
 }
 
 /* Tombol Aksi Cepat di Top Bar */
-div[data-testid="stVerticalBlock"]:has(.sp-topbar-anchor) > div:nth-child(2) .stButton > button[kind="secondary"] {
+.st-key-sp_topbar_box button {
     background-color: #1E293B !important;
     border: 1px solid rgba(148, 163, 184, 0.28) !important;
     border-radius: 10px !important;
+    padding: 0.5rem 0.9rem !important;
+    box-shadow: none !important;
 }
 
-div[data-testid="stVerticalBlock"]:has(.sp-topbar-anchor) > div:nth-child(2) .stButton > button[kind="secondary"] p,
-div[data-testid="stVerticalBlock"]:has(.sp-topbar-anchor) > div:nth-child(2) .stButton > button[kind="secondary"] span {
+.st-key-sp_topbar_box button p,
+.st-key-sp_topbar_box button span {
     color: #F1F5F9 !important;
+    font-weight: 600 !important;
 }
 
-div[data-testid="stVerticalBlock"]:has(.sp-topbar-anchor) > div:nth-child(2) .stButton > button[kind="secondary"]:hover {
+.st-key-sp_topbar_box button:hover {
     background-color: #2563EB !important;
     border-color: #60A5FA !important;
 }
@@ -220,8 +219,8 @@ section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] {
     text-transform: uppercase;
 }
 
-/* Semua Tombol Menu di Sidebar (Pil Gelap Rata Kiri Lebar Penuh) */
-section[data-testid="stSidebar"] .stButton > button {
+/* Semua Tombol Menu di Sidebar (Pil Gelap Lebar Penuh Rata Kiri) */
+section[data-testid="stSidebar"] button {
     width: 100% !important;
     justify-content: flex-start !important;
     text-align: left !important;
@@ -230,62 +229,59 @@ section[data-testid="stSidebar"] .stButton > button {
     font-size: 0.88rem !important;
     font-weight: 600 !important;
     margin-bottom: 0.18rem !important;
+    background-color: #1E293B !important;
+    border: 1px solid rgba(148, 163, 184, 0.18) !important;
+    box-shadow: none !important;
     transition: all 0.18s ease !important;
 }
 
-/* Menu Tidak Aktif di Sidebar */
-section[data-testid="stSidebar"] .stButton > button:not([kind="primary"]) {
-    background-color: #1E293B !important;
-    border: 1px solid rgba(148, 163, 184, 0.16) !important;
-    box-shadow: none !important;
-}
-
-section[data-testid="stSidebar"] .stButton > button:not([kind="primary"]) p,
-section[data-testid="stSidebar"] .stButton > button:not([kind="primary"]) span {
+section[data-testid="stSidebar"] button p,
+section[data-testid="stSidebar"] button span {
     color: #E2E8F0 !important;
 }
 
-section[data-testid="stSidebar"] .stButton > button:not([kind="primary"]):hover {
+section[data-testid="stSidebar"] button:hover {
     background-color: #27354F !important;
     border-color: rgba(96, 165, 250, 0.45) !important;
 }
 
-section[data-testid="stSidebar"] .stButton > button:not([kind="primary"]):hover p,
-section[data-testid="stSidebar"] .stButton > button:not([kind="primary"]):hover span {
+section[data-testid="stSidebar"] button:hover p,
+section[data-testid="stSidebar"] button:hover span {
     color: #FFFFFF !important;
 }
 
 /* Menu Aktif di Sidebar (Biru Menyala Penuh) */
-section[data-testid="stSidebar"] .stButton > button[kind="primary"] {
+section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"],
+section[data-testid="stSidebar"] button[kind="primary"] {
     background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
-    border: 1px solid rgba(147, 197, 253, 0.4) !important;
-    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4) !important;
+    border: 1px solid rgba(147, 197, 253, 0.45) !important;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.42) !important;
 }
 
-section[data-testid="stSidebar"] .stButton > button[kind="primary"] p,
-section[data-testid="stSidebar"] .stButton > button[kind="primary"] span {
+section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] p,
+section[data-testid="stSidebar"] button[kind="primary"] p {
     color: #FFFFFF !important;
 }
 
-/* Khusus Tombol Logout Paling Bawah di Sidebar */
-section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div:last-child .stButton > button {
+/* Khusus Tombol Logout (.st-key-btn_logout_sidebar) */
+.st-key-btn_logout_sidebar button {
     background-color: rgba(220, 38, 38, 0.16) !important;
     border: 1px solid rgba(248, 113, 113, 0.45) !important;
     justify-content: center !important;
     margin-top: 0.35rem !important;
 }
 
-section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div:last-child .stButton > button p,
-section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div:last-child .stButton > button span {
+.st-key-btn_logout_sidebar button p,
+.st-key-btn_logout_sidebar button span {
     color: #FCA5A5 !important;
 }
 
-section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div:last-child .stButton > button:hover {
+.st-key-btn_logout_sidebar button:hover {
     background-color: #DC2626 !important;
 }
 
-section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div:last-child .stButton > button:hover p,
-section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div:last-child .stButton > button:hover span {
+.st-key-btn_logout_sidebar button:hover p,
+.st-key-btn_logout_sidebar button:hover span {
     color: #FFFFFF !important;
 }
 
@@ -386,6 +382,7 @@ section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div:last-c
 /* =========================================================
    5. TOMBOL KONTEN, INPUT FORM, TAB & TABEL
    ========================================================= */
+.stButton > button[data-testid="stBaseButton-primary"],
 .stButton > button[kind="primary"],
 .stDownloadButton > button,
 .stLinkButton > a {
@@ -398,12 +395,14 @@ section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div:last-c
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
 }
 
+.stButton > button[data-testid="stBaseButton-primary"] *,
 .stButton > button[kind="primary"] *,
 .stDownloadButton > button *,
 .stLinkButton > a * {
     color: #FFFFFF !important;
 }
 
+.stButton > button[data-testid="stBaseButton-secondary"],
 .stButton > button[kind="secondary"] {
     background-color: #FFFFFF !important;
     color: #0F172A !important;
@@ -440,56 +439,27 @@ div[data-testid="stDataEditor"] {
 }
 
 /* =========================================================
-   6. BOTTOM NAVIGATION BAR (DARK PILL DOCK + ACTIVE WHITE TAB)
+   6. BOTTOM NAVIGATION DOCK (.st-key-sp_bottom_dock)
    ========================================================= */
 .sp-bottom-spacer {
     height: 4.8rem;
 }
 
-div[data-testid="stVerticalBlock"]:has(.sp-bottom-nav-marker) > div:last-child {
-    position: fixed;
-    bottom: 0.85rem;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(640px, 92vw);
-    background: #0F172A;
-    border: 1px solid rgba(148, 163, 184, 0.25);
-    border-radius: 16px;
-    padding: 0.45rem 0.55rem;
-    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.35);
-    z-index: 999;
+.st-key-sp_bottom_dock {
+    position: fixed !important;
+    bottom: 0.85rem !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: min(640px, 92vw) !important;
+    background: #0F172A !important;
+    border: 1px solid rgba(148, 163, 184, 0.28) !important;
+    border-radius: 16px !important;
+    padding: 0.45rem 0.55rem !important;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.38) !important;
+    z-index: 999 !important;
 }
 
-/* Tab Tidak Aktif di Bottom Bar (Gelap) */
-div[data-testid="stVerticalBlock"]:has(.sp-bottom-nav-marker) > div:last-child .stButton > button:not([kind="primary"]) {
+/* Tab Tidak Aktif di Bottom Dock (Gelap) */
+.st-key-sp_bottom_dock button {
     background-color: transparent !important;
-    border: 1px solid transparent !important;
-    border-radius: 11px !important;
-    padding: 0.5rem 0.6rem !important;
-    font-size: 0.84rem !important;
-}
-
-div[data-testid="stVerticalBlock"]:has(.sp-bottom-nav-marker) > div:last-child .stButton > button:not([kind="primary"]) p,
-div[data-testid="stVerticalBlock"]:has(.sp-bottom-nav-marker) > div:last-child .stButton > button:not([kind="primary"]) span {
-    color: #CBD5E1 !important;
-}
-
-div[data-testid="stVerticalBlock"]:has(.sp-bottom-nav-marker) > div:last-child .stButton > button:not([kind="primary"]):hover {
-    background-color: #1E293B !important;
-}
-
-/* Tab Aktif di Bottom Bar (Putih Bersih dengan Teks Gelap Tebal) */
-div[data-testid="stVerticalBlock"]:has(.sp-bottom-nav-marker) > div:last-child .stButton > button[kind="primary"] {
-    background: #FFFFFF !important;
-    border: 1px solid #E2E8F0 !important;
-    border-radius: 11px !important;
-    padding: 0.5rem 0.6rem !important;
-    font-size: 0.84rem !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
-}
-
-div[data-testid="stVerticalBlock"]:has(.sp-bottom-nav-marker) > div:last-child .stButton > button[kind="primary"] p,
-div[data-testid="stVerticalBlock"]:has(.sp-bottom-nav-marker) > div:last-child .stButton > button[kind="primary"] span {
-    color: #0F172A !important;
-    font-weight: 700 !important;
-}
+    border: 

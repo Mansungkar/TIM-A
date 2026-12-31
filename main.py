@@ -11,12 +11,11 @@ from halaman.halaman_prediksi import render_forecasting_page
 from halaman.halaman_stok import render_stock_page
 from halaman.halaman_tim import render_team_settings_page
 
-# Konfigurasi halaman wajib dipanggil pertama kali (sidebar collapsed default seperti StockPredict)
 st.set_page_config(
     page_title="StokPintar UMKM — Peramalan & Restock AI",
     page_icon="📦",
     layout="wide",
-    initial_sidebar_state="collapsed",
+    initial_sidebar_state="expanded",
 )
 
 
@@ -30,7 +29,6 @@ def main():
     init_db()
     muat_css()
 
-    # Jika pengguna belum login, tampilkan gerbang autentikasi multi-toko
     if "user" not in st.session_state or st.session_state["user"] is None:
         render_login_page()
         return
@@ -38,7 +36,6 @@ def main():
     user = st.session_state["user"]
     role = user["role"]
 
-    # Susun daftar menu berdasarkan Hak Akses (Role-Based Access Control)
     menu_opsi = [
         ("📊", "Dasbor Ringkasan"),
         ("📦", "Input & Stok Gudang"),
@@ -65,7 +62,7 @@ def main():
     halaman_aktif = st.session_state["halaman_aktif"]
 
     # =========================================================
-    # 1. SLIDE-OVER DRAWER SIDEBAR (Menu Pil Modern)
+    # 1. SIDEBAR DRAWER
     # =========================================================
     tampilkan_profil_toko(
         store_name=user["store_name"],
@@ -103,41 +100,41 @@ def main():
         st.rerun()
 
     # =========================================================
-    # 2. TOP NAVIGATION BAR (Identitas & Aksi Cepat)
+    # 2. TOP BAR GELAP PENUH
     # =========================================================
-    st.markdown('<div class="sp-topbar-anchor"></div>', unsafe_allow_html=True)
-    col_brand, col_quick1, col_quick2 = st.columns([5.2, 2.4, 2.4])
-    with col_brand:
-        st.markdown(
-            f"""
-            <div class="sp-topbar-brand">
-                <span class="sp-topbar-logo">📦</span>
-                <div>
-                    <div class="sp-topbar-title">StokPintar <span class="sp-topbar-tag">UMKM</span></div>
-                    <div class="sp-topbar-sub">Klik ikon <b>☰</b> di kiri atas untuk membuka laci menu lengkap</div>
+    with st.container(key="sp_topbar_box"):
+        col_brand, col_quick1, col_quick2 = st.columns([5.6, 2.0, 2.4])
+        with col_brand:
+            st.markdown(
+                """
+                <div class="sp-topbar-brand">
+                    <span class="sp-topbar-logo">📦</span>
+                    <div>
+                        <div class="sp-topbar-title">StokPintar UMKM <span class="sp-topbar-tag">UMKM</span></div>
+                        <div class="sp-topbar-sub">Klik ikon <b>☰</b> di kiri atas untuk membuka laci menu lengkap</div>
+                    </div>
                 </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with col_quick1:
-        st.button(
-            "📊 Dasbor",
-            key="top_dash",
-            type="primary" if halaman_aktif == "Dasbor Ringkasan" else "secondary",
-            use_container_width=True,
-            on_click=_pindah_halaman,
-            args=("Dasbor Ringkasan",),
-        )
-    with col_quick2:
-        st.button(
-            "📈 Simulasi Prediksi",
-            key="top_pred",
-            type="primary" if halaman_aktif == "Peramalan & Evaluasi ML" else "secondary",
-            use_container_width=True,
-            on_click=_pindah_halaman,
-            args=("Peramalan & Evaluasi ML",),
-        )
+                """,
+                unsafe_allow_html=True,
+            )
+        with col_quick1:
+            st.button(
+                "📊 Dasbor",
+                key="top_dash",
+                type="secondary",
+                use_container_width=True,
+                on_click=_pindah_halaman,
+                args=("Dasbor Ringkasan",),
+            )
+        with col_quick2:
+            st.button(
+                "📈 Simulasi Prediksi",
+                key="top_pred",
+                type="secondary",
+                use_container_width=True,
+                on_click=_pindah_halaman,
+                args=("Peramalan & Evaluasi ML",),
+            )
 
     # =========================================================
     # 3. KONTEN HALAMAN AKTIF
@@ -158,10 +155,9 @@ def main():
         render_info_model_page(user)
 
     # =========================================================
-    # 4. BOTTOM NAVIGATION BAR (Navigasi Cepat Bawah Layar)
+    # 4. BOTTOM DOCK GELAP MELAYANG
     # =========================================================
     st.markdown('<div class="sp-bottom-spacer"></div>', unsafe_allow_html=True)
-    st.markdown('<div class="sp-bottom-nav-marker"></div>', unsafe_allow_html=True)
 
     tab_bawah = [
         ("📊 Dasbor", "Dasbor Ringkasan"),
@@ -172,17 +168,18 @@ def main():
             "Order Kulakan WhatsApp" if role in ("Owner", "Admin Gudang") else "Asisten AI & Konsultan",
         ),
     ]
-    cols_bawah = st.columns(len(tab_bawah))
-    for idx, (label_tab, target_tab) in enumerate(tab_bawah):
-        with cols_bawah[idx]:
-            st.button(
-                label_tab,
-                key=f"bottom_nav_{target_tab}",
-                type="primary" if halaman_aktif == target_tab else "secondary",
-                use_container_width=True,
-                on_click=_pindah_halaman,
-                args=(target_tab,),
-            )
+    with st.container(key="sp_bottom_dock"):
+        cols_bawah = st.columns(len(tab_bawah))
+        for idx, (label_tab, target_tab) in enumerate(tab_bawah):
+            with cols_bawah[idx]:
+                st.button(
+                    label_tab,
+                    key=f"bottom_nav_{target_tab}",
+                    type="primary" if halaman_aktif == target_tab else "secondary",
+                    use_container_width=True,
+                    on_click=_pindah_halaman,
+                    args=(target_tab,),
+                )
 
 
 if __name__ == "__main__":
