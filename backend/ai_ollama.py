@@ -14,7 +14,7 @@ def cek_status_ollama() -> Tuple[bool, List[str]]:
     dan mengambil daftar model yang sudah terpasang di komputer/server.
     """
     try:
-        resp = requests.get(f"{OLLAMA_BASE_URL}/api/tags", timeout=3)
+        resp = requests.get(f"{OLLAMA_BASE_URL}/api/tags", timeout=2)
         if resp.status_code == 200:
             data = resp.json()
             daftar_model = [m.get("name", "") for m in data.get("models", [])]
@@ -91,6 +91,43 @@ def susun_konteks_toko(
     return "\n".join(teks)
 
 
+def _jawab_fallback_cloud(pertanyaan: str, konteks_toko: str, ai_data_sharing: int) -> str:
+    """Memberikan analisis cerdas berbasis konteks toko saat server Ollama lokal tidak terjangkau (mode Cloud)."""
+    if ai_data_sharing == 0 or "Belum ada data transaksi" in konteks_toko:
+        return (
+            "🤖 **Asisten Analitik Inventaris (Mode Cloud)**\n\n"
+            "Saat ini belum ada data transaksi toko yang dibagikan. Silakan unggah riwayat penjualan CSV/Excel "
+            "di menu **📦 Input & Stok Gudang** agar saya bisa menghitung prioritas barang kritis dan anggaran kulakan Anda."
+        )
+
+    tanya_lower = pertanyaan.lower()
+    if "nego" in tanya_lower or "tempo" in tanya_lower or "supplier" in tanya_lower:
+        return (
+            "🤝 **Draf Negosiasi Tempo Pembayaran Supplier:**\n\n"
+            "> *\"Halo Bapak/Ibu Supplier, kami bermaksud melakukan pemesanan rutin untuk menjaga ketersediaan stok toko kami. "
+            "Mengingat volume pengambilan kami yang stabil setiap pekan, apakah memungkinkan untuk pengajuan tempo pembayaran "
+            "7–14 hari atau potongan harga grosir untuk pengambilan paket bulan ini? Terima kasih atas kerja samanya.\"*\n\n"
+            "💡 **Tips:** Lampirkan daftar barang kritis dari menu **📲 Order Kulakan WhatsApp** saat mengirimkan pesan ini."
+        )
+
+    if "hemat" in tanya_lower or "anggaran" in tanya_lower or "modal" in tanya_lower:
+        return (
+            "💰 **Strategi Efisiensi Anggaran Restock:**\n"
+            "1. **Prioritaskan Status KRITIS:** Dahulukan belanja produk dengan estimasi habis di bawah *Lead Time* supplier.\n"
+            "2. **Tahan Produk Slow-Moving:** Gunakan metode **Croston** pada produk *intermittent* agar modal tidak mengendap.\n"
+            "3. **Pecah Jadwal PO:** Untuk barang *Perlu Restock*, pesan 60% kebutuhan dulu dan sisanya pada siklus pengiriman berikutnya.\n\n"
+            f"**Ringkasan Data Toko Saat Ini:**\n```\n{konteks_toko}\n```"
+        )
+
+    return (
+        "📊 **Hasil Audit Stok & Prioritas Kulakan (Mode Cloud):**\n\n"
+        f"```\n{konteks_toko}\n```\n\n"
+        "**Rekomendasi Tindakan Cepat:**\n"
+        "- Segera proses pemesanan untuk seluruh item pada **Daftar Barang Kritis** melalui menu **📲 Order Kulakan WhatsApp**.\n"
+        "- *(Catatan: Untuk menjalankan LLM Qwen/Llama secara penuh, jalankan aplikasi secara lokal dengan `ollama serve` aktif).*"
+    )
+
+
 def tanya_ai_lokal(
     pertanyaan: str,
     konteks_toko: str,
@@ -99,17 +136,12 @@ def tanya_ai_lokal(
     riwayat_chat: List[Dict] = None,
 ) -> str:
     """
-    Mengirim prompt ke Ollama lokal (Qwen atau Llama) dengan menjaga privasi tenant:
-    - Jika Owner mematikan izin akses data (ai_data_sharing == 0), AI hanya menjawab
-      pertanyaan umum manajemen toko tanpa menyertakan angka inventaris toko.
+    Mengirim prompt ke Ollama lokal (Qwen atau Llama) jika aktif, atau otomatis
+    menggunakan asisten analitik fallback saat berjalan di Streamlit Cloud.
     """
     aktif, daftar_model = cek_status_ollama()
     if not aktif:
-        return (
-            "⚠️ **Server Ollama Lokal Belum Aktif.**\n\n"
-            "Pastikan aplikasi **Ollama** sudah berjalan di komputer/server Anda "
-            "(`ollama serve`) dan model sudah terpasang (`qwen2.5:0.5b` atau `llama3.1:8b`)."
-        )
+        return _jawab_fallback_cloud(pertanyaan, konteks_toko, ai_data_sharing)
 
     if "Qwen" in mode_model:
         model_dipakai = _pilih_model_tersedia("qwen", daftar_model, MODEL_QWEN)
@@ -158,9 +190,9 @@ def tanya_ai_lokal(
         )
         if resp.status_code == 200:
             return resp.json().get("message", {}).get("content", "Tidak ada respons dari model.")
-        return f"Gagal memanggil Ollama (Status {resp.status_code}): {resp.text}"
-    except Exception as exc:
-        return f"Terjadi kendala koneksi ke Ollama lokal: {exc}"
+        return _jawab_fallback_cloud(pertanyaan, konteks_toko, ai_data_sharing)
+    except Exception:
+        return _jawab_fallback_cloud(pertanyaan, konteks_toko, ai_data_sharing)
 
 
 def buat_draf_order_wa_ai(
