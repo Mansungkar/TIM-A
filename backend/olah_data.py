@@ -1,220 +1,155 @@
-from io import BytesIO
-from typing import Dict, List, Tuple
-
-import numpy as np
 import pandas as pd
+import numpy as np
 
-# Standar nama kolom wajib dan sinonim umum dari file POS/Excel UMKM
-KOLOM_WAJIB = ["tanggal", "sku", "nama_produk", "terjual"]
-SINONIM_KOLOM = {
-    "date": "tanggal",
-    "tgl": "tanggal",
-    "waktu": "tanggal",
-    "kode_barang": "sku",
-    "kode_produk": "sku",
-    "id_produk": "sku",
-    "produk": "nama_produk",
-    "barang": "nama_produk",
-    "item": "nama_produk",
-    "qty": "terjual",
-    "jumlah": "terjual",
-    "penjualan": "terjual",
-    "sales": "terjual",
-    "harga": "harga_satuan",
-    "price": "harga_satuan",
-}
+# =========================================================
+# 1. VALIDASI SKEMA DATA CSV / EXCEL & KOLOM OPSIONAL
+# =========================================================
+KOLOM_WAJIB = ["tanggal_transaksi", "nama_produk", "jumlah_terjual"]
 
-
-def baca_file_unggahan(uploaded_file) -> Tuple[pd.DataFrame, List[str]]:
-    """Membaca file CSV atau Excel (.xlsx/.xls) dari Streamlit/FastAPI menjadi DataFrame."""
-    errors = []
-    nama_file = uploaded_file.name.lower()
-    try:
+def baca_dan_validasi_data(file_atau_df):
+    """
+    Membaca file CSV/Excel atau DataFrame, memvalidasi kolom wajib,
+    dan melengkapi kolom opsional (harga, stok, promo, libur, cuaca).
+    """
+    if isinstance(file_atau_df, pd.DataFrame):
+        df = file_atau_df.copy()
+    else:
+        nama_file = getattr(file_atau_df, "name", str(file_atau_df)).lower()
         if nama_file.endswith(".csv"):
-            df = pd.read_csv(uploaded_file)
+            df = pd.read_csv(file_atau_df)
         elif nama_file.endswith((".xlsx", ".xls")):
-            df = pd.read_excel(uploaded_file)
+            df = pd.read_excel(file_atau_df)
         else:
-            return pd.DataFrame(), ["Format file tidak didukung. Gunakan file .csv atau .xlsx."]
-    except Exception as exc:
-        return pd.DataFrame(), [f"Gagal membaca file: {exc}"]
+            raise ValueError("Format file tidak didukung. Gunakan CSV atau Excel (.xlsx).")
 
-    if df.empty:
-        errors.append("File kosong dan tidak memiliki baris transaksi.")
-    return df, errors
+    # Normalisasi nama kolom (huruf kecil & tanpa spasi berlebih)
+    df.columns = [str(c).strip().lower() for c in df.columns]
 
-
-def validasi_dan_bersihkan_data(df_raw: pd.DataFrame) -> Tuple[pd.DataFrame, Dict]:
-    """
-    Memvalidasi skema data, membersihkan missing value, duplikat, nilai negatif,
-    dan menyusun laporan kualitas data otomatis.
-    """
-    laporan = {
-        "valid": False,
-        "pesan_error": [],
-        "peringatan": [],
-        "baris_awal": len(df_raw),
-        "baris_bersih": 0,
-        "duplikat_dihapus": 0,
-        "missing_dihapus": 0,
-        "negatif_diperbaiki": 0,
-        "jumlah_sku": 0,
-        "rentang_hari": 0,
-    }
-
-    if df_raw.empty:
-        laporan["pesan_error"].append("Dataset kosong.")
-        return pd.DataFrame(), laporan
-
-    df = df_raw.copy()
-    # Normalisasi nama kolom (huruf kecil, spasi jadi underscore, petakan sinonim)
-    df.columns = [str(c).strip().lower().replace(" ", "_") for c in df.columns]
-    df = df.rename(columns={k: v for k, v in SINONIM_KOLOM.items() if k in df.columns})
-
-    # Cek kelengkapan 4 kolom wajib
+    # Cek kolom wajib
     kolom_kurang = [k for k in KOLOM_WAJIB if k not in df.columns]
     if kolom_kurang:
-        laporan["pesan_error"].append(
-            f"Kolom wajib tidak ditemukan: {', '.join(kolom_kurang)}. "
-            f"Pastikan file memiliki kolom: tanggal, sku, nama_produk, terjual."
-        )
-        return pd.DataFrame(), laporan
+        raise ValueError(f"Kolom wajib tidak ditemukan: {', '.join(kolom_kurang)}")
 
-    if "harga_satuan" not in df.columns:
-        df["harga_satuan"] = 0.0
-
-    # 1. Konversi & pembersihan kolom tanggal
-    df["tanggal"] = pd.to_datetime(df["tanggal"], errors="coerce")
-    invalid_dates = int(df["tanggal"].isna().sum())
-    if invalid_dates > 0:
-        laporan["peringatan"].append(f"{invalid_dates} baris dengan format tanggal tidak valid telah dibuang.")
-    df = df.dropna(subset=["tanggal", "sku", "nama_produk"])
-
-    # 2. Konversi numerik pada kolom terjual & harga_satuan
-    df["terjual"] = pd.to_numeric(df["terjual"], errors="coerce")
-    df["harga_satuan"] = pd.to_numeric(df["harga_satuan"], errors="coerce").fillna(0.0)
-
-    missing_terjual = int(df["terjual"].isna().sum())
-    if missing_terjual > 0:
-        laporan["missing_dihapus"] = missing_terjual
-        laporan["peringatan"].append(f"{missing_terjual} baris dengan nilai 'terjual' kosong telah dibersihkan.")
-    df = df.dropna(subset=["terjual"])
-
-    # 3. Tangani nilai penjualan negatif (misal retur yang tercatat minus)
-    negatif_mask = df["terjual"] < 0
-    if negatif_mask.any():
-        laporan["negatif_diperbaiki"] = int(negatif_mask.sum())
-        df.loc[negatif_mask, "terjual"] = 0.0
-        laporan["peringatan"].append(
-            f"{laporan['negatif_diperbaiki']} baris bernilai negatif disesuaikan menjadi 0."
-        )
-
-    # 4. Bersihkan teks SKU & nama produk, lalu hapus duplikat identik
-    df["sku"] = df["sku"].astype(str).str.strip().str.upper()
+    # Konversi tanggal transaksi
+    df["tanggal_transaksi"] = pd.to_datetime(df["tanggal_transaksi"], errors="coerce")
+    df = df.dropna(subset=["tanggal_transaksi", "nama_produk"]).copy()
     df["nama_produk"] = df["nama_produk"].astype(str).str.strip()
 
-    sebelum_dedup = len(df)
-    df = df.drop_duplicates(subset=["tanggal", "sku", "nama_produk", "terjual"])
-    laporan["duplikat_dihapus"] = sebelum_dedup - len(df)
+    # Lengkapi kolom opsional jika belum tersedia di data UMKM
+    default_opsional = {
+        "harga": 0.0,
+        "stok": 0,
+        "promo": 0,
+        "libur": 0,
+        "cuaca": "Normal"
+    }
+    kolom_opsional_terdeteksi = []
+    for kol, val_default in default_opsional.items():
+        if kol in df.columns:
+            kolom_opsional_terdeteksi.append(kol)
+        else:
+            df[kol] = val_default
 
-    # 5. Agregasi transaksi harian per SKU & urutkan berdasarkan waktu (anti-shuffle)
-    df_harian = (
-        df.groupby(["tanggal", "sku", "nama_produk"], as_index=False)
-        .agg(terjual=("terjual", "sum"), harga_satuan=("harga_satuan", "max"))
-        .sort_values(["sku", "tanggal"])
-        .reset_index(drop=True)
+    df = df.sort_values(["nama_produk", "tanggal_transaksi"]).reset_index(drop=True)
+    return df, kolom_opsional_terdeteksi
+
+
+# =========================================================
+# 2. RINGKASAN KUALITAS DATA & DETEKSI PRODUK INTERMITTENT
+# =========================================================
+def cek_dan_bersihkan_kualitas(df, ambang_intermittent=0.35):
+    """
+    Mendeteksi missing values & angka negatif, mengecek rentang 6-12 bulan,
+    serta menandai produk intermittent secara otomatis.
+    """
+    df_clean = df.copy()
+
+    # Hitung missing values & angka negatif sebelum pembersihan
+    jumlah_missing = int(df_clean[["jumlah_terjual", "harga", "stok"]].isna().sum().sum())
+    df_clean["jumlah_terjual"] = pd.to_numeric(df_clean["jumlah_terjual"], errors="coerce")
+    df_clean["harga"] = pd.to_numeric(df_clean["harga"], errors="coerce").fillna(0.0)
+    df_clean["stok"] = pd.to_numeric(df_clean["stok"], errors="coerce").fillna(0)
+
+    jumlah_negatif = int((df_clean["jumlah_terjual"] < 0).sum())
+
+    # Bersihkan missing & nilai negatif secara aman
+    df_clean["jumlah_terjual"] = df_clean["jumlah_terjual"].fillna(0).clip(lower=0)
+    df_clean["harga"] = df_clean["harga"].clip(lower=0)
+    df_clean["stok"] = df_clean["stok"].clip(lower=0)
+
+    # Cek rentang waktu data (hari & bulan)
+    tgl_min = df_clean["tanggal_transaksi"].min()
+    tgl_max = df_clean["tanggal_transaksi"].max()
+    total_hari = int((tgl_max - tgl_min).days) + 1 if pd.notna(tgl_min) else 0
+    total_bulan = round(total_hari / 30.0, 1)
+    status_rentang = "Ideal (6–12 Bulan)" if 180 <= total_hari <= 365 else (
+        "Kurang dari 6 Bulan (Akurasi Terbatas)" if total_hari < 180 else "Lebih dari 12 Bulan"
     )
 
-    if df_harian.empty:
-        laporan["pesan_error"].append("Tidak ada data valid yang tersisa setelah pembersihan.")
-        return pd.DataFrame(), laporan
+    # Deteksi otomatis produk intermittent (banyak hari penjualan = 0)
+    info_sku = []
+    produk_intermittent = []
 
-    rentang_hari = (df_harian["tanggal"].max() - df_harian["tanggal"].min()).days + 1
-    if rentang_hari < 180:
-        laporan["peringatan"].append(
-            f"Rentang data baru {rentang_hari} hari (< 6 bulan / 180 hari). "
-            "Model musiman & perbandingan jangka panjang lebih akurat jika data >= 6 bulan."
-        )
+    for sku, grup in df_clean.groupby("nama_produk"):
+        # Reindex harian agar hari tanpa transaksi tetap terhitung sebagai 0
+        rentang_harian = pd.date_range(tgl_min, tgl_max, freq="D")
+        harian = grup.groupby("tanggal_transaksi")["jumlah_terjual"].sum().reindex(rentang_harian, fill_value=0)
+        rasio_nol = float((harian == 0).mean())
+        is_intermittent = rasio_nol > ambang_intermittent
 
-    laporan["valid"] = True
-    laporan["baris_bersih"] = len(df_harian)
-    laporan["jumlah_sku"] = int(df_harian["sku"].nunique())
-    laporan["rentang_hari"] = int(rentang_hari)
-    return df_harian, laporan
+        if is_intermittent:
+            produk_intermittent.append(sku)
 
+        info_sku.append({
+            "nama_produk": sku,
+            "rasio_hari_nol_persen": round(rasio_nol * 100, 1),
+            "tipe_permintaan": "Intermittent (Croston)" if is_intermittent else "Reguler",
+            "total_terjual": int(harian.sum())
+        })
 
-def siapkan_deret_waktu_sku(df_sales: pd.DataFrame, sku: str) -> pd.DataFrame:
-    """
-    Mengambil data 1 SKU dan melengkapi tanggal yang bolong (hari libur/tidak ada transaksi)
-    dengan nilai terjual = 0 agar deret waktu kontinyu harian.
-    """
-    sub = df_sales[df_sales["sku"] == sku].copy()
-    if sub.empty:
-        return pd.DataFrame(columns=["tanggal", "terjual"])
+    df_clean["is_intermittent"] = df_clean["nama_produk"].isin(produk_intermittent)
 
-    sub["tanggal"] = pd.to_datetime(sub["tanggal"])
-    sub = sub.groupby("tanggal", as_index=False)["terjual"].sum()
-
-    rentang_penuh = pd.date_range(start=sub["tanggal"].min(), end=sub["tanggal"].max(), freq="D")
-    df_kontinyu = pd.DataFrame({"tanggal": rentang_penuh}).merge(sub, on="tanggal", how="left")
-    df_kontinyu["terjual"] = df_kontinyu["terjual"].fillna(0.0)
-    return df_kontinyu.sort_values("tanggal").reset_index(drop=True)
-
-
-def deteksi_pola_permintaan(series_terjual: pd.Series) -> Dict:
-    """
-    Mengklasifikasikan karakteristik permintaan produk menggunakan metode Syntetos-Boylan:
-    - ADI (Average Demand Interval): rata-rata jarak hari antar transaksi
-    - CV2 (Squared Coefficient of Variation): tingkat fluktuasi jumlah pembelian
-    Digunakan untuk merekomendasikan metode Croston pada item intermittent/lumpy.
-    """
-    y = np.asarray(series_terjual, dtype=float)
-    non_zero_idx = np.where(y > 0)[0]
-
-    if len(non_zero_idx) <= 1:
-        return {"pola": "Intermittent (Sangat Jarang)", "adi": float(len(y)), "cv2": 0.0, "is_intermittent": True}
-
-    intervals = np.diff(non_zero_idx)
-    adi = float(np.mean(intervals)) if len(intervals) > 0 else float(len(y))
-    non_zero_vals = y[non_zero_idx]
-    mean_val = float(np.mean(non_zero_vals))
-    cv2 = float((np.std(non_zero_vals) / mean_val) ** 2) if mean_val > 0 else 0.0
-
-    is_intermittent = adi >= 1.32
-    if adi < 1.32 and cv2 < 0.49:
-        pola = "Smooth (Rutin & Stabil)"
-    elif adi >= 1.32 and cv2 < 0.49:
-        pola = "Intermittent (Jarang Terjual)"
-    elif adi < 1.32 and cv2 >= 0.49:
-        pola = "Erratic (Rutin tapi Fluktuatif)"
-    else:
-        pola = "Lumpy (Jarang & Fluktuatif)"
-
-    return {
-        "pola": pola,
-        "adi": round(adi, 2),
-        "cv2": round(cv2, 2),
-        "is_intermittent": is_intermittent,
+    ringkasan = {
+        "total_baris": len(df_clean),
+        "jumlah_sku": df_clean["nama_produk"].nunique(),
+        "tanggal_mulai": tgl_min.strftime("%Y-%m-%d") if pd.notna(tgl_min) else "-",
+        "tanggal_akhir": tgl_max.strftime("%Y-%m-%d") if pd.notna(tgl_max) else "-",
+        "durasi_hari": total_hari,
+        "durasi_bulan": total_bulan,
+        "status_rentang": status_rentang,
+        "missing_values_ditemukan": jumlah_missing,
+        "angka_negatif_ditemukan": jumlah_negatif,
+        "produk_intermittent": produk_intermittent,
+        "detail_sku": pd.DataFrame(info_sku)
     }
 
-
-def buat_template_csv() -> bytes:
-    """Menghasilkan contoh file CSV standar untuk diunduh pengguna UMKM."""
-    contoh = pd.DataFrame({
-        "tanggal": ["2026-01-01", "2026-01-01", "2026-01-02", "2026-01-02"],
-        "sku": ["BRG-001", "BRG-002", "BRG-001", "BRG-002"],
-        "nama_produk": ["Beras Ramos 5kg", "Minyak Goreng 2L", "Beras Ramos 5kg", "Minyak Goreng 2L"],
-        "terjual": [12, 8, 15, 10],
-        "harga_satuan": [72000, 34000, 72000, 34000],
-    })
-    return contoh.to_csv(index=False).encode("utf-8")
+    return df_clean, ringkasan
 
 
-def ekspor_laporan_excel(df_rekomendasi: pd.DataFrame, df_evaluasi: pd.DataFrame = None) -> bytes:
-    """Mengekspor hasil prediksi & rekomendasi restock ke file Excel multi-sheet."""
-    output = BytesIO()
-    with pd.ExcelWriter(output, engine="openpyxl") as writer:
-        df_rekomendasi.to_excel(writer, sheet_name="Rekomendasi_Restock", index=False)
-        if df_evaluasi is not None and not df_evaluasi.empty:
-            df_evaluasi.to_excel(writer, sheet_name="Evaluasi_Model", index=False)
-    return output.getvalue()
+# =========================================================
+# 3. PEMISAHAN DATA HOLD-OUT BERBASIS WAKTU (TANPA ACAK)
+# =========================================================
+def pisah_data_holdout(df, rasio_holdout=0.15):
+    """
+    Memisahkan sebagian hari paling akhir tiap produk sebagai data uji rahasia (hold-out)
+    agar tidak tercampur dengan data latih (mencegah data leakage).
+    """
+    daftar_train = []
+    daftar_holdout = []
+
+    for sku, grup in df.groupby("nama_produk"):
+        grup_urut = grup.sort_values("tanggal_transaksi").reset_index(drop=True)
+        n_total = len(grup_urut)
+        n_holdout = max(1, int(round(n_total * rasio_holdout)))
+
+        if n_total <= 5:
+            # Jika data terlalu sedikit, seluruhnya masuk data latih
+            daftar_train.append(grup_urut)
+        else:
+            daftar_train.append(grup_urut.iloc[:-n_holdout])
+            daftar_holdout.append(grup_urut.iloc[-n_holdout:])
+
+    df_train = pd.concat(daftar_train, ignore_index=True) if daftar_train else pd.DataFrame(columns=df.columns)
+    df_holdout = pd.concat(daftar_holdout, ignore_index=True) if daftar_holdout else pd.DataFrame(columns=df.columns)
+
+    return df_train, df_holdout

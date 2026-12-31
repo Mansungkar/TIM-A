@@ -1,5 +1,12 @@
-<div class="sp-kpi-card sp-kpi-{{variant}}">
-    <div class="sp-kpi-label">{{label}}</div>
-    <div class="sp-kpi-value">{{value}}</div>
-    <div class="sp-kpi-sub sp-sub-{{variant}}">{{subtitle}}</div>
-</div>
+.sp-card, .kpi-card {
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-card);
+    border-radius: 12px;
+    padding: 1.2rem;
+}
+
+.sp-muted, .kpi-sub {
+    color: var(--text-muted);
+}

@@ -1,77 +1,189 @@
 /* =========================================================
-   STOKPINTAR UMKM — TEMA UTAMA & KOMPONEN KARTU
+   STOKPINTAR UMKM — MODERN SAAS UI & AUTO THEME (LIGHT/DARK)
    ========================================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --bg-app: #F1F5F9;
+    --bg-card: #FFFFFF;
+    --bg-input: #FFFFFF;
+    --bg-sidebar: #0F172A;
+    --text-main: #0F172A;
+    --text-secondary: #334155;
+    --text-muted: #64748B;
+    --border-color: #E2E8F0;
+    --border-focus: #2563EB;
+    --shadow-card: 0 4px 16px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    --shadow-hover: 0 12px 24px -4px rgba(37, 99, 235, 0.14);
+    --btn-gradient: linear-gradient(135deg, #2563EB 0%, #0284C7 100%);
+    --sub-blue: #2563EB;
+    --sub-green: #16A34A;
+    --sub-red: #DC2626;
+    --sub-amber: #D97706;
+}
+
+/* Otomatis menyesuaikan saat Windows / HP memakai Dark Mode */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-app: #090E1A;
+        --bg-card: #131C31;
+        --bg-input: #1E293B;
+        --bg-sidebar: #060913;
+        --text-main: #F8FAFC;
+        --text-secondary: #E2E8F0;
+        --text-muted: #94A3B8;
+        --border-color: #27354F;
+        --border-focus: #3B82F6;
+        --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.4);
+        --shadow-hover: 0 12px 28px rgba(59, 130, 246, 0.22);
+        --btn-gradient: linear-gradient(135deg, #3B82F6 0%, #0EA5E9 100%);
+        --sub-blue: #60A5FA;
+        --sub-green: #4ADE80;
+        --sub-red: #F87171;
+        --sub-amber: #FBBF24;
+    }
+}
 
 html, body, [class*="css"] {
     font-family: 'Inter', sans-serif;
 }
 
-/* Latar belakang utama bersih */
+/* Latar belakang utama */
 .stApp {
-    background-color: #F8FAFC;
+    background-color: var(--bg-app);
+    color: var(--text-main);
 }
 
-/* Sidebar modern */
+/* Teks global agar tidak pernah hilang di mode gelap */
+.stApp h1, .stApp h2, .stApp h3, .stApp h4,
+.stApp p, .stApp span, .stApp label,
+.stApp li, .stApp div[data-testid="stMarkdownContainer"] {
+    color: var(--text-main);
+}
+
+/* =========================================================
+   SIDEBAR & PROFIL TOKO
+   ========================================================= */
 section[data-testid="stSidebar"] {
-    background-color: #0F172A;
-    color: #F8FAFC;
+    background-color: var(--bg-sidebar);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-section[data-testid="stSidebar"] .stMarkdown,
-section[data-testid="stSidebar"] label,
-section[data-testid="stSidebar"] p {
-    color: #E2E8F0 !important;
+section[data-testid="stSidebar"] * {
+    color: #F1F5F9 !important;
 }
 
-/* Hero Banner */
-.sp-hero {
-    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 65%, #0284C7 100%);
-    padding: 1.6rem 2rem;
+.sp-store-box {
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+    border: 1px solid rgba(148, 163, 184, 0.2);
     border-radius: 14px;
-    color: #FFFFFF;
-    margin-bottom: 1.4rem;
-    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.18);
+    padding: 1.1rem;
+    margin-bottom: 1.1rem;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.sp-store-title {
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: #FFFFFF !important;
+    margin-bottom: 0.25rem;
+}
+
+.sp-store-user {
+    font-size: 0.84rem;
+    color: #CBD5E1 !important;
+    margin-bottom: 0.65rem;
+}
+
+.sp-role-pill {
+    display: inline-block;
+    background: linear-gradient(135deg, #2563EB, #1D4ED8);
+    color: #FFFFFF !important;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.24rem 0.65rem;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+}
+
+.sp-privacy-pill {
+    display: inline-block;
+    background: rgba(22, 163, 74, 0.18);
+    border: 1px solid rgba(74, 222, 128, 0.45);
+    color: #86EFAC !important;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    margin-left: 0.35rem;
+}
+
+/* =========================================================
+   HERO BANNER MODERN
+   ========================================================= */
+.sp-hero {
+    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 55%, #0284C7 100%);
+    padding: 1.8rem 2.1rem;
+    border-radius: 16px;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 14px 30px -6px rgba(15, 23, 42, 0.28);
+    position: relative;
+    overflow: hidden;
+}
+
+.sp-hero, .sp-hero h1, .sp-hero p, .sp-hero span {
+    color: #FFFFFF !important;
 }
 
 .sp-hero-badge {
     display: inline-block;
-    background: rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(6px);
     border: 1px solid rgba(255, 255, 255, 0.28);
-    color: #E0F2FE;
+    color: #E0F2FE !important;
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.08em;
-    padding: 0.28rem 0.75rem;
+    padding: 0.3rem 0.85rem;
     border-radius: 999px;
-    margin-bottom: 0.65rem;
+    margin-bottom: 0.75rem;
 }
 
 .sp-hero-title {
-    font-size: 1.75rem;
-    font-weight: 700;
-    margin: 0 0 0.35rem 0;
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin: 0 0 0.4rem 0;
     line-height: 1.25;
-    color: #FFFFFF;
+    letter-spacing: -0.02em;
 }
 
 .sp-hero-subtitle {
-    font-size: 0.94rem;
-    color: #CBD5E1;
+    font-size: 0.95rem;
+    color: #E2E8F0 !important;
     margin: 0;
-    line-height: 1.5;
+    line-height: 1.55;
+    max-width: 760px;
 }
 
-/* Kartu KPI */
+/* =========================================================
+   KARTU KPI INTERAKTIF (HOVER ELEVATION)
+   ========================================================= */
 .sp-kpi-card {
-    background: #FFFFFF;
-    border-radius: 12px;
-    padding: 1.1rem 1.25rem;
-    border: 1px solid #E2E8F0;
+    background: var(--bg-card);
+    border-radius: 14px;
+    padding: 1.2rem 1.35rem;
+    border: 1px solid var(--border-color);
     border-left: 5px solid #2563EB;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    margin-bottom: 0.6rem;
+    box-shadow: var(--shadow-card);
+    margin-bottom: 0.75rem;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.sp-kpi-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
 }
 
 .sp-kpi-blue { border-left-color: #2563EB; }
@@ -80,70 +192,82 @@ section[data-testid="stSidebar"] p {
 .sp-kpi-amber { border-left-color: #D97706; }
 
 .sp-kpi-label {
-    font-size: 0.78rem;
-    font-weight: 600;
+    font-size: 0.76rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: #64748B;
-    margin-bottom: 0.3rem;
+    letter-spacing: 0.05em;
+    color: var(--text-muted) !important;
+    margin-bottom: 0.35rem;
 }
 
 .sp-kpi-value {
-    font-size: 1.45rem;
-    font-weight: 700;
-    color: #0F172A;
-    margin-bottom: 0.25rem;
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--text-main) !important;
+    margin-bottom: 0.3rem;
+    letter-spacing: -0.02em;
 }
 
 .sp-kpi-sub {
-    font-size: 0.8rem;
-    font-weight: 500;
+    font-size: 0.82rem;
+    font-weight: 600;
 }
 
-/* Kartu Profil Toko di Sidebar */
-.sp-store-box {
-    background: rgba(30, 41, 59, 0.95);
-    border: 1px solid #334155;
+.sp-sub-blue { color: var(--sub-blue) !important; }
+.sp-sub-green { color: var(--sub-green) !important; }
+.sp-sub-red { color: var(--sub-red) !important; }
+.sp-sub-amber { color: var(--sub-amber) !important; }
+
+/* =========================================================
+   TOMBOL AKSI, INPUT FORM, TAB & TABEL DATA
+   ========================================================= */
+.stButton > button[kind="primary"],
+.stDownloadButton > button {
+    background: var(--btn-gradient) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 10px !important;
+    padding: 0.55rem 1.2rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.01em;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    transition: all 0.2s ease;
+}
+
+.stButton > button[kind="primary"]:hover,
+.stDownloadButton > button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.38);
+}
+
+.stButton > button[kind="secondary"] {
+    background-color: var(--bg-card) !important;
+    color: var(--text-main) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+}
+
+/* Kotak Input & Selectbox */
+div[data-baseweb="input"] > div,
+div[data-baseweb="select"] > div {
+    background-color: var(--bg-input) !important;
+    border-color: var(--border-color) !important;
+    border-radius: 10px !important;
+    color: var(--text-main) !important;
+}
+
+/* Tab Navigasi */
+button[data-baseweb="tab"] {
+    font-weight: 600 !important;
+    border-radius: 8px 8px 0 0 !important;
+}
+
+/* Tabel DataFrame & Data Editor */
+div[data-testid="stDataFrame"],
+div[data-testid="stDataEditor"] {
+    border: 1px solid var(--border-color);
     border-radius: 12px;
-    padding: 1rem;
-    margin-bottom: 1rem;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
 }
-
-.sp-store-title {
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: #FFFFFF;
-    margin-bottom: 0.25rem;
-}
-
-.sp-store-user {
-    font-size: 0.84rem;
-    color: #CBD5E1;
-    margin-bottom: 0.55rem;
-}
-
-.sp-role-pill {
-    display: inline-block;
-    background: #1D4ED8;
-    color: #FFFFFF;
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 0.2rem 0.6rem;
-    border-radius: 6px;
-}
-
-.sp-privacy-pill {
-    display: inline-block;
-    background: rgba(22, 163, 74, 0.2);
-    border: 1px solid #16A34A;
-    color: #86EFAC;
-    font-size: 0.7rem;
-    font-weight: 600;
-    padding: 0.2rem 0.55rem;
-    border-radius: 6px;
-    margin-left: 0.3rem;
-}
-.sp-sub-blue { color: #2563EB; }
-.sp-sub-green { color: #16A34A; }
-.sp-sub-red { color: #DC2626; }
-.sp-sub-amber { color: #D97706; }
