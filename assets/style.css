@@ -1,496 +1,669 @@
-/* =========================================================
-   STOKPINTAR UMKM — PRO SAAS UI (FIXED SELECTORS)
-   ========================================================= */
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
-    --bg-app: #E2E8F0;
-    --bg-card: #FFFFFF;
-    --text-main: #0F172A;
-    --text-muted: #64748B;
-    --border-color: #CBD5E1;
-    --shadow-card: 0 4px 16px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.05);
-    --shadow-hover: 0 12px 24px -4px rgba(37, 99, 235, 0.16);
-    --btn-gradient: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
-    --sub-blue: #2563EB;
-    --sub-green: #16A34A;
-    --sub-red: #DC2626;
-    --sub-amber: #D97706;
+  --sp-navy-950: #0b1120;
+  --sp-navy-900: #0f172a;
+  --sp-navy-850: #141c2f;
+  --sp-navy-800: #182235;
+  --sp-navy-700: #243044;
+  --sp-navy-600: #334155;
+
+  --sp-blue-600: #2563eb;
+  --sp-blue-700: #1d4ed8;
+  --sp-blue-800: #1e40af;
+
+  --sp-bg: #eef2f6;
+  --sp-surface: #ffffff;
+  --sp-surface-soft: #f8fafc;
+  --sp-bubble-ai: #f1f5f9;
+
+  --sp-border: #e2e8f0;
+  --sp-border-dark: #283548;
+
+  --sp-text: #0f172a;
+  --sp-text-muted: #64748b;
+  --sp-text-light: #e2e8f0;
+  --sp-text-sidebar: #cbd5e1;
+
+  --sp-danger: #dc2626;
+  --sp-danger-soft-bg: #2a191f;
+  --sp-danger-soft-border: #5c242f;
+  --sp-danger-soft-text: #f87171;
+
+  --sp-gold-bg: #332b18;
+  --sp-gold-border: #5b4616;
+  --sp-gold-text: #fbbf24;
+
+  --sp-topbar-height: 66px;
+  --sp-sidebar-width: 268px;
 }
 
 html, body, [class*="css"] {
-    font-family: 'Inter', sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
-/* Header Streamlit Gelap Menyatu */
-header[data-testid="stHeader"] {
-    background-color: #0F172A !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-header[data-testid="stHeader"] * {
-    color: #F8FAFC !important;
-}
-
-/* Latar Belakang Utama */
 .stApp {
-    background-color: var(--bg-app) !important;
-    color: var(--text-main) !important;
+  background-color: var(--sp-bg) !important;
+  color: var(--sp-text) !important;
 }
 
-.block-container {
-    padding-top: 3.3rem !important;
-    max-width: 1280px !important;
+#MainMenu,
+footer,
+[data-testid="stDecoration"],
+[data-testid="stStatusWidget"],
+[data-testid="stHeader"] {
+  background: transparent !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
 }
 
-/* Teks Global Konten Utama */
-.stApp h1, .stApp h2, .stApp h3, .stApp h4,
-.stApp p, .stApp span, .stApp label,
-.stApp li, .stApp div[data-testid="stMarkdownContainer"] {
-    color: var(--text-main) !important;
+[data-testid="stToolbar"] {
+  display: none !important;
 }
 
-/* Kotak Notifikasi */
-div[data-testid="stNotification"],
-div[data-baseweb="notification"] {
-    background-color: #FFFFFF !important;
-    border: 1px solid #CBD5E1 !important;
-    border-left: 5px solid #2563EB !important;
-    border-radius: 12px !important;
-    box-shadow: var(--shadow-card) !important;
+[data-testid="collapsedControl"] {
+  position: fixed !important;
+  top: 16px !important;
+  left: 14px !important;
+  z-index: 1200 !important;
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border: 1px solid #334155 !important;
+  border-radius: 8px !important;
 }
 
-div[data-testid="stNotification"] p,
-div[data-testid="stNotification"] span,
-div[data-baseweb="notification"] p,
-div[data-baseweb="notification"] span {
-    color: #0F172A !important;
+.main .block-container {
+  padding-top: calc(var(--sp-topbar-height) + 1.25rem) !important;
+  padding-bottom: 6.5rem !important;
+  padding-left: 1.75rem !important;
+  padding-right: 1.75rem !important;
+  max-width: 1240px !important;
 }
 
-/* =========================================================
-   1. TOP NAVIGATION BAR (stHorizontalBlock berisi .sp-topbar-brand)
-   ========================================================= */
-div[data-testid="stHorizontalBlock"]:has(.sp-topbar-brand) {
-    background: linear-gradient(90deg, #0F172A 0%, #162033 100%) !important;
-    padding: 0.85rem 1.35rem !important;
-    border-radius: 14px !important;
-    margin-bottom: 1.15rem !important;
-    border: 1px solid rgba(148, 163, 184, 0.2) !important;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22) !important;
-    align-items: center !important;
+/* Fixed Top Header Bar */
+.sp-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--sp-topbar-height);
+  background: linear-gradient(180deg, #131c31 0%, #0f172a 100%);
+  border-bottom: 1px solid #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.4rem;
+  z-index: 1050;
+  box-shadow: 0 2px 12px rgba(2, 6, 23, 0.28);
 }
 
-.sp-topbar-brand {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
+.sp-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
-.sp-topbar-logo {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    background: rgba(37, 99, 235, 0.24);
-    border: 1px solid rgba(96, 165, 250, 0.45);
-    border-radius: 10px;
-    font-size: 1.2rem;
+.sp-brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #1a2640;
+  border: 1px solid #2b3c5e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #60a5fa;
+  flex-shrink: 0;
 }
 
-.sp-topbar-title {
-    font-size: 1.12rem;
-    font-weight: 800;
-    color: #FFFFFF !important;
-    line-height: 1.2;
+.sp-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
 }
 
-.sp-topbar-tag {
-    background: #2563EB;
-    color: #FFFFFF !important;
-    font-size: 0.65rem;
-    font-weight: 700;
-    padding: 0.16rem 0.52rem;
-    border-radius: 999px;
-    margin-left: 0.35rem;
-    vertical-align: middle;
+.sp-brand-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.sp-topbar-sub {
-    font-size: 0.76rem;
-    color: #94A3B8 !important;
-    margin-top: 0.12rem;
+.sp-brand-name {
+  color: #ffffff;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
-.sp-topbar-sub b {
-    color: #E2E8F0 !important;
+.sp-brand-badge {
+  background: var(--sp-blue-600);
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.18rem 0.52rem;
+  border-radius: 999px;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.sp-topbar-brand) button {
-    background-color: #1E293B !important;
-    border: 1px solid rgba(148, 163, 184, 0.3) !important;
-    border-radius: 10px !important;
-    padding: 0.52rem 0.9rem !important;
-    box-shadow: none !important;
+.sp-brand-sub {
+  color: #94a3b8;
+  font-size: 0.74rem;
+  margin-top: 2px;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.sp-topbar-brand) button p,
-div[data-testid="stHorizontalBlock"]:has(.sp-topbar-brand) button span {
-    color: #F1F5F9 !important;
-    font-weight: 600 !important;
+.sp-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.sp-topbar-brand) button:hover {
-    background-color: #2563EB !important;
-    border-color: #60A5FA !important;
+.sp-topbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.46rem 0.9rem;
+  border-radius: 9px;
+  background: #1a2438;
+  border: 1px solid #2d3c56;
+  color: #e2e8f0 !important;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: all 0.15s ease;
+  cursor: pointer;
 }
 
-/* =========================================================
-   2. SIDEBAR DRAWER & PIL MENU LEBAR PENUH
-   ========================================================= */
-section[data-testid="stSidebar"] {
-    background-color: #0F172A !important;
-    border-right: 1px solid rgba(148, 163, 184, 0.14);
+.sp-topbar-btn:hover {
+  background: #24324d;
+  border-color: #3b4f71;
+  color: #ffffff !important;
 }
 
-section[data-testid="stSidebar"] p,
-section[data-testid="stSidebar"] span,
-section[data-testid="stSidebar"] label,
-section[data-testid="stSidebar"] h1,
-section[data-testid="stSidebar"] h2,
-section[data-testid="stSidebar"] h3,
-section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] {
-    color: #F1F5F9 !important;
+/* Sidebar Shell */
+[data-testid="stSidebar"] {
+  background-color: var(--sp-navy-900) !important;
+  border-right: 1px solid #1e293b !important;
+  width: var(--sp-sidebar-width) !important;
+  min-width: var(--sp-sidebar-width) !important;
+  padding-top: var(--sp-topbar-height) !important;
+  z-index: 1000 !important;
 }
 
-.sp-store-box {
-    background: #1E293B;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    border-radius: 12px;
-    padding: 1rem 1.05rem;
-    margin-bottom: 1rem;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+[data-testid="stSidebar"] > div:first-child {
+  background-color: var(--sp-navy-900) !important;
+  padding-top: 0.95rem !important;
+  padding-left: 0.8rem !important;
+  padding-right: 0.8rem !important;
+  padding-bottom: 1rem !important;
 }
 
-.sp-store-title {
-    font-size: 1.04rem;
-    font-weight: 700;
-    color: #FFFFFF !important;
-    margin-bottom: 0.2rem;
+[data-testid="stSidebarHeader"] {
+  display: none !important;
 }
 
-.sp-store-user {
-    font-size: 0.82rem;
-    color: #CBD5E1 !important;
-    margin-bottom: 0.65rem;
+.sp-store-card {
+  background: #182235;
+  border: 1px solid #273449;
+  border-radius: 12px;
+  padding: 0.85rem;
+  margin-bottom: 1.15rem;
 }
 
-.sp-role-pill {
-    display: inline-block;
-    background: #334155;
-    color: #E2E8F0 !important;
-    font-size: 0.7rem;
-    font-weight: 600;
-    padding: 0.22rem 0.62rem;
-    border-radius: 999px;
+.sp-store-top {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.65rem;
 }
 
-.sp-privacy-pill {
-    display: inline-block;
-    background: rgba(234, 179, 8, 0.16);
-    border: 1px solid rgba(250, 204, 21, 0.45);
-    color: #FDE047 !important;
-    font-size: 0.7rem;
-    font-weight: 600;
-    padding: 0.2rem 0.58rem;
-    border-radius: 999px;
-    margin-left: 0.35rem;
+.sp-store-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #22304a;
+  border: 1px solid #304263;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #93c5fd;
+  flex-shrink: 0;
 }
 
-.sp-nav-section-title {
-    font-size: 0.7rem !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.08em;
-    color: #94A3B8 !important;
-    margin: 0.35rem 0 0.55rem 0.2rem !important;
-    text-transform: uppercase;
+.sp-store-name {
+  color: #f8fafc;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
-/* Paksa wrapper stButton di sidebar melebar 100% */
-section[data-testid="stSidebar"] div[data-testid="stButton"],
-section[data-testid="stSidebar"] .stButton {
-    width: 100% !important;
-    display: block !important;
+.sp-store-role {
+  color: #94a3b8;
+  font-size: 0.76rem;
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+  margin-top: 2px;
 }
 
-section[data-testid="stSidebar"] div[data-testid="stButton"] > button,
-section[data-testid="stSidebar"] .stButton > button {
-    width: 100% !important;
-    min-width: 100% !important;
-    display: flex !important;
-    justify-content: flex-start !important;
-    text-align: left !important;
-    padding: 0.65rem 0.95rem !important;
-    border-radius: 10px !important;
-    font-size: 0.88rem !important;
-    font-weight: 600 !important;
-    margin-bottom: 0.2rem !important;
-    background-color: #1E293B !important;
-    border: 1px solid rgba(148, 163, 184, 0.2) !important;
-    box-shadow: none !important;
-    transition: all 0.18s ease !important;
+.sp-store-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
 }
 
-section[data-testid="stSidebar"] div[data-testid="stButton"] > button p,
-section[data-testid="stSidebar"] .stButton > button p {
-    color: #E2E8F0 !important;
-    margin: 0 !important;
+.sp-pill-role {
+  background: #2a3447;
+  color: #e2e8f0;
+  border: 1px solid #3b475e;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
 }
 
-section[data-testid="stSidebar"] div[data-testid="stButton"] > button:hover,
-section[data-testid="stSidebar"] .stButton > button:hover {
-    background-color: #27354F !important;
-    border-color: rgba(96, 165, 250, 0.5) !important;
+.sp-pill-local {
+  background: var(--sp-gold-bg);
+  color: var(--sp-gold-text);
+  border: 1px solid var(--sp-gold-border);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.16rem 0.52rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.26rem;
 }
 
-/* Menu Aktif di Sidebar (Biru Menyala Penuh) */
-section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"],
-section[data-testid="stSidebar"] button[kind="primary"] {
-    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
-    border: 1px solid rgba(147, 197, 253, 0.45) !important;
-    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.42) !important;
+.sp-menu-label {
+  color: #64748b;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0.35rem 0 0.55rem 0.2rem;
 }
 
-section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] p,
-section[data-testid="stSidebar"] button[kind="primary"] p {
-    color: #FFFFFF !important;
+[data-testid="stSidebar"] .stButton > button {
+  width: 100% !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  border-radius: 10px !important;
+  padding: 0.62rem 0.85rem !important;
+  font-size: 0.83rem !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  margin-bottom: -0.35rem !important;
+  transition: all 0.15s ease !important;
 }
 
-/* Tombol Logout Paling Bawah di Sidebar */
-section[data-testid="stSidebar"] div[data-testid="stElementContainer"]:last-of-type button {
-    background-color: rgba(220, 38, 38, 0.16) !important;
-    border: 1px solid rgba(248, 113, 113, 0.45) !important;
-    justify-content: center !important;
-    margin-top: 0.35rem !important;
+[data-testid="stSidebar"] .stButton > button[kind="secondary"] {
+  background: #1a2334 !important;
+  border: 1px solid #283548 !important;
+  color: #cbd5e1 !important;
+  box-shadow: none !important;
 }
 
-section[data-testid="stSidebar"] div[data-testid="stElementContainer"]:last-of-type button p {
-    color: #FCA5A5 !important;
+[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover {
+  background: #222e44 !important;
+  border-color: #364761 !important;
+  color: #ffffff !important;
 }
 
-section[data-testid="stSidebar"] div[data-testid="stElementContainer"]:last-of-type button:hover {
-    background-color: #DC2626 !important;
+[data-testid="stSidebar"] .stButton > button[kind="primary"] {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+  border: 1px solid #3b82f6 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.38) !important;
 }
 
-section[data-testid="stSidebar"] div[data-testid="stElementContainer"]:last-of-type button:hover p {
-    color: #FFFFFF !important;
+.sp-sidebar-divider {
+  border-top: 1px solid #1e293b;
+  margin: 1.15rem 0 0.7rem 0;
 }
 
-/* =========================================================
-   3. HERO BANNER MODERN
-   ========================================================= */
-.sp-hero {
-    background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 55%, #0284C7 100%);
-    padding: 1.75rem 2rem;
-    border-radius: 16px;
-    margin-bottom: 1.35rem;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow: 0 12px 28px -6px rgba(30, 58, 138, 0.28);
+.sp-invite-row {
+  color: #94a3b8;
+  font-size: 0.76rem;
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0 0.25rem 0.6rem 0.25rem;
 }
 
-.sp-hero, .sp-hero h1, .sp-hero p, .sp-hero span {
-    color: #FFFFFF !important;
+.sp-invite-row strong {
+  color: #cbd5e1;
+  font-weight: 600;
 }
 
-.sp-hero-badge {
-    display: inline-block;
-    background: rgba(255, 255, 255, 0.16);
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    color: #E0F2FE !important;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    padding: 0.28rem 0.82rem;
-    border-radius: 999px;
-    margin-bottom: 0.7rem;
+.sp-logout-wrap .stButton > button {
+  background: var(--sp-danger-soft-bg) !important;
+  border: 1px solid var(--sp-danger-soft-border) !important;
+  color: var(--sp-danger-soft-text) !important;
+  justify-content: flex-start !important;
+  font-weight: 600 !important;
+  border-radius: 10px !important;
+}
+
+.sp-logout-wrap .stButton > button:hover {
+  background: #3b1e28 !important;
+  border-color: #7f2d3b !important;
+  color: #fca5a5 !important;
+}
+
+/* Main Content Cards & Hero Banner */
+.sp-hero-banner {
+  background: linear-gradient(110deg, #1d4ed8 0%, #2563eb 50%, #163ea8 100%);
+  border-radius: 14px;
+  padding: 1.55rem 1.75rem;
+  margin-bottom: 1.05rem;
+  box-shadow: 0 10px 24px rgba(29, 78, 216, 0.2);
+  border: 1px solid rgba(96, 165, 250, 0.28);
+}
+
+.sp-hero-pill {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.24rem 0.68rem;
+  border-radius: 999px;
+  margin-bottom: 0.68rem;
 }
 
 .sp-hero-title {
-    font-size: 1.75rem;
-    font-weight: 800;
-    margin: 0 0 0.35rem 0;
-    line-height: 1.25;
+  color: #ffffff;
+  font-size: 1.68rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 0 0 0.38rem 0;
 }
 
-.sp-hero-subtitle {
-    font-size: 0.92rem;
-    color: #E2E8F0 !important;
-    margin: 0;
-    line-height: 1.55;
-    max-width: 760px;
+.sp-hero-sub {
+  color: rgba(239, 246, 255, 0.9);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  margin: 0;
 }
 
-/* =========================================================
-   4. KARTU KPI INTERAKTIF
-   ========================================================= */
-.sp-kpi-card {
-    background: var(--bg-card);
-    border-radius: 14px;
-    padding: 1.2rem 1.35rem;
-    border: 1px solid var(--border-color);
-    border-left: 5px solid #2563EB;
-    box-shadow: var(--shadow-card);
-    margin-bottom: 0.75rem;
-    transition: transform 0.22s ease, box-shadow 0.22s ease;
+.sp-card {
+  background: var(--sp-surface);
+  border: 1px solid var(--sp-border);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.95rem;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
-.sp-kpi-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-hover);
+div[data-testid="stVerticalBlockBorderWrapper"] {
+  background: var(--sp-surface) !important;
+  border: 1px solid var(--sp-border) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+  padding: 0.35rem 0.55rem !important;
+  margin-bottom: 0.85rem !important;
 }
 
-.sp-kpi-blue { border-left-color: #2563EB; }
-.sp-kpi-green { border-left-color: #16A34A; }
-.sp-kpi-red { border-left-color: #DC2626; }
-.sp-kpi-amber { border-left-color: #D97706; }
-
-.sp-kpi-label {
-    font-size: 0.76rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-muted) !important;
-    margin-bottom: 0.35rem;
+.sp-status-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.83rem;
+  color: #334155;
+  height: 100%;
+  padding-top: 0.15rem;
+  border-right: 1px solid #e2e8f0;
+  padding-right: 0.9rem;
 }
 
-.sp-kpi-value {
-    font-size: 1.55rem;
-    font-weight: 800;
-    color: var(--text-main) !important;
-    margin-bottom: 0.3rem;
+.sp-dot-offline {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #dc2626;
+  display: inline-block;
+  flex-shrink: 0;
 }
 
-.sp-kpi-sub {
-    font-size: 0.82rem;
-    font-weight: 600;
+.sp-dot-online {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #16a34a;
+  display: inline-block;
+  flex-shrink: 0;
 }
 
-.sp-sub-blue { color: var(--sub-blue) !important; }
-.sp-sub-green { color: var(--sub-green) !important; }
-.sp-sub-red { color: var(--sub-red) !important; }
-.sp-sub-amber { color: var(--sub-amber) !important; }
-
-/* =========================================================
-   5. TOMBOL KONTEN, INPUT FORM, TAB & TABEL
-   ========================================================= */
-.stButton > button[data-testid="stBaseButton-primary"],
-.stButton > button[kind="primary"],
-.stDownloadButton > button,
-.stLinkButton > a {
-    background: var(--btn-gradient) !important;
-    color: #FFFFFF !important;
-    border: none !important;
-    border-radius: 10px !important;
-    padding: 0.55rem 1.2rem !important;
-    font-weight: 600 !important;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+.sp-status-offline-label {
+  color: #dc2626;
+  font-weight: 700;
 }
 
-.stButton > button[data-testid="stBaseButton-primary"] *,
-.stButton > button[kind="primary"] *,
-.stDownloadButton > button *,
-.stLinkButton > a * {
-    color: #FFFFFF !important;
+.sp-status-online-label {
+  color: #16a34a;
+  font-weight: 700;
 }
 
-.stButton > button[data-testid="stBaseButton-secondary"],
-.stButton > button[kind="secondary"] {
-    background-color: #FFFFFF !important;
-    color: #0F172A !important;
-    border: 1px solid #CBD5E1 !important;
-    border-radius: 10px !important;
-    font-weight: 600 !important;
+.sp-inline-code {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  padding: 0.1rem 0.4rem;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 0.78rem;
+  color: #334155;
 }
 
-div[data-baseweb="input"] > div,
-div[data-baseweb="select"] > div,
-textarea {
-    background-color: #FFFFFF !important;
-    border-color: #CBD5E1 !important;
-    border-radius: 10px !important;
-    color: #0F172A !important;
+.sp-radio-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-button[data-baseweb="tab"] {
-    font-weight: 600 !important;
-    color: #334155 !important;
+.sp-radio-title {
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
 }
 
-button[data-baseweb="tab"][aria-selected="true"] {
-    color: #2563EB !important;
+div[data-testid="stRadio"] > div[role="radiogroup"] {
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 1rem !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
 }
 
-div[data-testid="stDataFrame"],
-div[data-testid="stDataEditor"] {
-    background-color: #FFFFFF !important;
-    border: 1px solid #CBD5E1 !important;
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: var(--shadow-card);
+div[data-testid="stRadio"] label {
+  font-size: 0.82rem !important;
+  color: #1e293b !important;
+  margin-bottom: 0 !important;
 }
 
-/* =========================================================
-   6. BOTTOM NAVIGATION DOCK (stHorizontalBlock berisi .sp-dock-flag)
-   ========================================================= */
-.sp-bottom-spacer {
-    height: 4.8rem;
+.sp-context-line {
+  font-size: 0.84rem;
+  color: #334155;
+  margin-bottom: 0.55rem;
+  padding: 0.15rem 0.1rem 0 0.1rem;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.sp-dock-flag) {
-    position: fixed !important;
-    bottom: 0.85rem !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-    width: min(640px, 92vw) !important;
-    background: #0F172A !important;
-    border: 1px solid rgba(148, 163, 184, 0.3) !important;
-    border-radius: 16px !important;
-    padding: 0.45rem 0.55rem !important;
-    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.4) !important;
-    z-index: 999 !important;
-    align-items: center !important;
+.sp-context-line strong {
+  color: #0f172a;
+  font-weight: 700;
 }
 
-/* Tab Tidak Aktif di Bottom Dock (Gelap) */
-div[data-testid="stHorizontalBlock"]:has(.sp-dock-flag) button {
-    background-color: transparent !important;
-    border: 1px solid transparent !important;
-    border-radius: 11px !important;
-    padding: 0.5rem 0.6rem !important;
-    font-size: 0.84rem !important;
-    box-shadow: none !important;
+div[data-testid="stExpander"] {
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  background: #f8fafc !important;
+  overflow: hidden !important;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.sp-dock-flag) button p,
-div[data-testid="stHorizontalBlock"]:has(.sp-dock-flag) button span {
-    color: #CBD5E1 !important;
+div[data-testid="stExpander"] summary {
+  background: #f8fafc !important;
+  padding: 0.55rem 0.85rem !important;
+  font-size: 0.84rem !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.sp-dock-flag) button:hover {
-    background-color: #1E293B !important;
+div[data-testid="stExpander"] summary:hover {
+  background: #f1f5f9 !important;
 }
 
-/* Tab Aktif di Bottom Dock (Putih Bersih) */
-div[data-testid="stHorizontalBlock"]:has(.sp-dock-flag) button[data-testid="stBaseButton-primary"],
-div[data-testid="stHorizontalBlock"]:has(.sp-dock-flag) button[kind="primary"] {
-    background: #FFFFFF !important;
-    border: 1px solid #E2E8F0 !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+/* Chat Messages & Input Box */
+.sp-chat-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin-bottom: 0.9rem;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.sp-dock-flag) button[data-testid="stBaseButton-primary"] p,
-div[data-testid="stHorizontalBlock"]:has(.sp-dock-flag) button[kind="primary"] p {
-    color: #0F172A !important;
-    font-weight: 700 !important;
+.sp-chat-row.user {
+  justify-content: flex-end;
+}
+
+.sp-chat-avatar-ai {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2563eb;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.sp-chat-bubble-ai {
+  background: var(--sp-bubble-ai);
+  color: #1e293b;
+  font-size: 0.87rem;
+  line-height: 1.5;
+  padding: 0.78rem 1.05rem;
+  border-radius: 10px;
+  max-width: 78%;
+  border: 1px solid #e8edf4;
+}
+
+.sp-chat-bubble-user {
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 0.87rem;
+  line-height: 1.5;
+  padding: 0.72rem 1rem;
+  border-radius: 10px;
+  max-width: 75%;
+}
+
+.sp-chat-input-wrap form {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  padding: 0.28rem 0.38rem 0.28rem 0.72rem !important;
+}
+
+.sp-chat-input-wrap [data-testid="stTextInput"] {
+  margin-bottom: 0 !important;
+}
+
+.sp-chat-input-wrap [data-testid="stTextInput"] input {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0.42rem 0.2rem !important;
+  font-size: 0.86rem !important;
+  color: #0f172a !important;
+}
+
+.sp-chat-input-wrap [data-testid="stTextInput"] input::placeholder {
+  color: #64748b !important;
+}
+
+.sp-chat-input-wrap [data-testid="stFormSubmitButton"] button {
+  background: #94a3b8 !important;
+  border: none !important;
+  border-radius: 8px !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  color: #ffffff !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: background 0.15s ease !important;
+}
+
+.sp-chat-input-wrap [data-testid="stFormSubmitButton"] button:hover {
+  background: #2563eb !important;
+}
+
+/* Floating Bottom Navigation Dock */
+.sp-bottom-dock {
+  position: fixed;
+  bottom: 18px;
+  left: calc(50% + (var(--sp-sidebar-width) / 2));
+  transform: translateX(-50%);
+  background: #232b3a;
+  border: 1px solid #334155;
+  border-radius: 13px;
+  padding: 0.36rem 0.42rem;
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+  z-index: 990;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.3);
+}
+
+.sp-dock-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.46rem 0.85rem;
+  border-radius: 9px;
+  color: #cbd5e1 !important;
+  font-size: 0.81rem;
+  font-weight: 600;
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.sp-dock-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff !important;
+}
+
+.sp-dock-item.active {
+  background: #ffffff;
+  color: #0f172a !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+}
+
+@media (max-width: 960px) {
+  .sp-bottom-dock {
+    left: 50%;
+  }
+  .sp-topbar-actions {
+    display: none;
+  }
+  .sp-status-row {
+    border-right: none;
+    padding-right: 0;
+    margin-bottom: 0.45rem;
+  }
 }
