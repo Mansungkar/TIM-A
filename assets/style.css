@@ -1,5 +1,5 @@
 /* =========================================================
-   STOKPINTAR UMKM — MODERN SAAS UI & AUTO THEME (LIGHT/DARK)
+   STOKPINTAR UMKM — CLEAN SAAS UI (HIGH CONTRAST)
    ========================================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -12,7 +12,7 @@
     --text-main: #0F172A;
     --text-secondary: #334155;
     --text-muted: #64748B;
-    --border-color: #E2E8F0;
+    --border-color: #CBD5E1;
     --border-focus: #2563EB;
     --shadow-card: 0 4px 16px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
     --shadow-hover: 0 12px 24px -4px rgba(37, 99, 235, 0.14);
@@ -23,50 +23,51 @@
     --sub-amber: #D97706;
 }
 
-/* Otomatis menyesuaikan saat Windows / HP memakai Dark Mode */
-@media (prefers-color-scheme: dark) {
-    :root {
-        --bg-app: #090E1A;
-        --bg-card: #131C31;
-        --bg-input: #1E293B;
-        --bg-sidebar: #060913;
-        --text-main: #F8FAFC;
-        --text-secondary: #E2E8F0;
-        --text-muted: #94A3B8;
-        --border-color: #27354F;
-        --border-focus: #3B82F6;
-        --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.4);
-        --shadow-hover: 0 12px 28px rgba(59, 130, 246, 0.22);
-        --btn-gradient: linear-gradient(135deg, #3B82F6 0%, #0EA5E9 100%);
-        --sub-blue: #60A5FA;
-        --sub-green: #4ADE80;
-        --sub-red: #F87171;
-        --sub-amber: #FBBF24;
-    }
-}
-
 html, body, [class*="css"] {
     font-family: 'Inter', sans-serif;
 }
 
-/* Latar belakang utama */
-.stApp {
-    background-color: var(--bg-app);
-    color: var(--text-main);
+/* Header atas Streamlit menyatu dengan latar aplikasi */
+header[data-testid="stHeader"] {
+    background-color: rgba(241, 245, 249, 0.85) !important;
+    backdrop-filter: blur(8px);
 }
 
-/* Teks global agar tidak pernah hilang di mode gelap */
+/* Latar belakang utama */
+.stApp {
+    background-color: var(--bg-app) !important;
+    color: var(--text-main) !important;
+}
+
+/* Teks global selalu gelap & tajam di atas latar terang */
 .stApp h1, .stApp h2, .stApp h3, .stApp h4,
 .stApp p, .stApp span, .stApp label,
 .stApp li, .stApp div[data-testid="stMarkdownContainer"] {
-    color: var(--text-main);
+    color: var(--text-main) !important;
+}
+
+/* Kotak Notifikasi (st.info, st.warning, st.success, st.error) */
+div[data-testid="stNotification"],
+div[data-baseweb="notification"] {
+    background-color: #FFFFFF !important;
+    border: 1px solid #CBD5E1 !important;
+    border-left: 5px solid #2563EB !important;
+    border-radius: 12px !important;
+    box-shadow: var(--shadow-card) !important;
+}
+
+div[data-testid="stNotification"] p,
+div[data-testid="stNotification"] span,
+div[data-baseweb="notification"] p,
+div[data-baseweb="notification"] span {
+    color: #0F172A !important;
 }
 
 /* =========================================================
    SIDEBAR & PROFIL TOKO
    ========================================================= */
 section[data-testid="stSidebar"] {
-    background-color: var(--bg-sidebar);
+    background-color: var(--bg-sidebar) !important;
     border-right: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -75,8 +76,8 @@ section[data-testid="stSidebar"] * {
 }
 
 .sp-store-box {
-    background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
-    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+    border: 1px solid rgba(148, 163, 184, 0.25);
     border-radius: 14px;
     padding: 1.1rem;
     margin-bottom: 1.1rem;
@@ -104,13 +105,12 @@ section[data-testid="stSidebar"] * {
     font-weight: 600;
     padding: 0.24rem 0.65rem;
     border-radius: 999px;
-    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
 }
 
 .sp-privacy-pill {
     display: inline-block;
-    background: rgba(22, 163, 74, 0.18);
-    border: 1px solid rgba(74, 222, 128, 0.45);
+    background: rgba(22, 163, 74, 0.22);
+    border: 1px solid rgba(74, 222, 128, 0.5);
     color: #86EFAC !important;
     font-size: 0.7rem;
     font-weight: 600;
@@ -129,8 +129,6 @@ section[data-testid="stSidebar"] * {
     margin-bottom: 1.5rem;
     border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow: 0 14px 30px -6px rgba(15, 23, 42, 0.28);
-    position: relative;
-    overflow: hidden;
 }
 
 .sp-hero, .sp-hero h1, .sp-hero p, .sp-hero span {
@@ -139,9 +137,8 @@ section[data-testid="stSidebar"] * {
 
 .sp-hero-badge {
     display: inline-block;
-    background: rgba(255, 255, 255, 0.14);
-    backdrop-filter: blur(6px);
-    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
     color: #E0F2FE !important;
     font-size: 0.72rem;
     font-weight: 700;
@@ -156,7 +153,6 @@ section[data-testid="stSidebar"] * {
     font-weight: 800;
     margin: 0 0 0.4rem 0;
     line-height: 1.25;
-    letter-spacing: -0.02em;
 }
 
 .sp-hero-subtitle {
@@ -168,7 +164,7 @@ section[data-testid="stSidebar"] * {
 }
 
 /* =========================================================
-   KARTU KPI INTERAKTIF (HOVER ELEVATION)
+   KARTU KPI INTERAKTIF
    ========================================================= */
 .sp-kpi-card {
     background: var(--bg-card);
@@ -178,7 +174,7 @@ section[data-testid="stSidebar"] * {
     border-left: 5px solid #2563EB;
     box-shadow: var(--shadow-card);
     margin-bottom: 0.75rem;
-    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 
 .sp-kpi-card:hover {
@@ -205,7 +201,6 @@ section[data-testid="stSidebar"] * {
     font-weight: 800;
     color: var(--text-main) !important;
     margin-bottom: 0.3rem;
-    letter-spacing: -0.02em;
 }
 
 .sp-kpi-sub {
@@ -219,54 +214,56 @@ section[data-testid="stSidebar"] * {
 .sp-sub-amber { color: var(--sub-amber) !important; }
 
 /* =========================================================
-   TOMBOL AKSI, INPUT FORM, TAB & TABEL DATA
+   TOMBOL, INPUT FORM, TAB & TABEL
    ========================================================= */
 .stButton > button[kind="primary"],
-.stDownloadButton > button {
+.stDownloadButton > button,
+.stLinkButton > a {
     background: var(--btn-gradient) !important;
     color: #FFFFFF !important;
     border: none !important;
     border-radius: 10px !important;
     padding: 0.55rem 1.2rem !important;
     font-weight: 600 !important;
-    letter-spacing: 0.01em;
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
-    transition: all 0.2s ease;
 }
 
-.stButton > button[kind="primary"]:hover,
-.stDownloadButton > button:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.38);
+.stButton > button[kind="primary"] *,
+.stDownloadButton > button *,
+.stLinkButton > a * {
+    color: #FFFFFF !important;
 }
 
 .stButton > button[kind="secondary"] {
-    background-color: var(--bg-card) !important;
-    color: var(--text-main) !important;
-    border: 1px solid var(--border-color) !important;
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+    border: 1px solid #CBD5E1 !important;
     border-radius: 10px !important;
     font-weight: 600 !important;
 }
 
-/* Kotak Input & Selectbox */
 div[data-baseweb="input"] > div,
-div[data-baseweb="select"] > div {
-    background-color: var(--bg-input) !important;
-    border-color: var(--border-color) !important;
+div[data-baseweb="select"] > div,
+textarea {
+    background-color: #FFFFFF !important;
+    border-color: #CBD5E1 !important;
     border-radius: 10px !important;
-    color: var(--text-main) !important;
+    color: #0F172A !important;
 }
 
-/* Tab Navigasi */
 button[data-baseweb="tab"] {
     font-weight: 600 !important;
-    border-radius: 8px 8px 0 0 !important;
+    color: #334155 !important;
 }
 
-/* Tabel DataFrame & Data Editor */
+button[data-baseweb="tab"][aria-selected="true"] {
+    color: #2563EB !important;
+}
+
 div[data-testid="stDataFrame"],
 div[data-testid="stDataEditor"] {
-    border: 1px solid var(--border-color);
+    background-color: #FFFFFF !important;
+    border: 1px solid #CBD5E1 !important;
     border-radius: 12px;
     overflow: hidden;
     box-shadow: var(--shadow-card);
