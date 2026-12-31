@@ -284,3 +284,155 @@ section[data-testid="stSidebar"] .stButton > button[kind="secondary"] span {
     background-color: #FFFFFF !important;
     color: #0F172A !important;
 }
+/* =========================================================
+   SISTEM NAVIGASI 3 LAPIS (DRAWER PIL, TOP BAR & BOTTOM BAR)
+   ========================================================= */
+
+/* Judul seksi di Sidebar Drawer */
+.sp-nav-section-title {
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.1em;
+    color: #94A3B8 !important;
+    margin: 0.4rem 0 0.6rem 0.25rem !important;
+    text-transform: uppercase;
+}
+
+/* Tombol Menu Navigasi di Sidebar (Pil Rata Kiri) */
+section[data-testid="stSidebar"] .stButton > button {
+    justify-content: flex-start !important;
+    text-align: left !important;
+    padding: 0.62rem 0.95rem !important;
+    border-radius: 12px !important;
+    font-size: 0.9rem !important;
+    font-weight: 600 !important;
+    margin-bottom: 0.15rem !important;
+    transition: all 0.18s ease !important;
+}
+
+/* Item Menu Tidak Aktif di Sidebar (Transparan bersih) */
+section[data-testid="stSidebar"] .stButton > button[kind="secondary"] {
+    background-color: transparent !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+}
+
+section[data-testid="stSidebar"] .stButton > button[kind="secondary"],
+section[data-testid="stSidebar"] .stButton > button[kind="secondary"] p,
+section[data-testid="stSidebar"] .stButton > button[kind="secondary"] span {
+    color: #CBD5E1 !important;
+}
+
+section[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover {
+    background-color: rgba(59, 130, 246, 0.16) !important;
+    border-color: rgba(96, 165, 250, 0.25) !important;
+}
+
+section[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover p,
+section[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover span {
+    color: #FFFFFF !important;
+}
+
+/* Item Menu Aktif di Sidebar (Pil Biru Menyala) */
+section[data-testid="stSidebar"] .stButton > button[kind="primary"] {
+    background: linear-gradient(135deg, #2563EB 0%, #0284C7 100%) !important;
+    border: 1px solid rgba(147, 197, 253, 0.35) !important;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35) !important;
+}
+
+section[data-testid="stSidebar"] .stButton > button[kind="primary"] p,
+section[data-testid="stSidebar"] .stButton > button[kind="primary"] span {
+    color: #FFFFFF !important;
+}
+
+/* Khusus Tombol Logout Paling Bawah di Sidebar */
+section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div:last-child .stButton > button {
+    background-color: rgba(239, 68, 68, 0.14) !important;
+    border: 1px solid rgba(248, 113, 113, 0.4) !important;
+    justify-content: center !important;
+    margin-top: 0.35rem !important;
+}
+
+section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div:last-child .stButton > button p,
+section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div:last-child .stButton > button span {
+    color: #FCA5A5 !important;
+}
+
+section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div:last-child .stButton > button:hover {
+    background-color: #DC2626 !important;
+}
+
+section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div:last-child .stButton > button:hover p,
+section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div:last-child .stButton > button:hover span {
+    color: #FFFFFF !important;
+}
+
+/* Top Navigation Bar */
+.sp-topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.25rem 0 0.65rem 0;
+}
+
+.sp-topbar-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #2563EB 0%, #0284C7 100%);
+    border-radius: 11px;
+    font-size: 1.2rem;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+.sp-topbar-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0F172A !important;
+    line-height: 1.2;
+}
+
+.sp-topbar-tag {
+    background: #DBEAFE;
+    color: #1D4ED8 !important;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.14rem 0.5rem;
+    border-radius: 6px;
+    margin-left: 0.3rem;
+    vertical-align: middle;
+}
+
+.sp-topbar-sub {
+    font-size: 0.78rem;
+    color: #64748B !important;
+    margin-top: 0.1rem;
+}
+
+/* Ruang Bawah & Bottom Navigation Bar (Sticky di Bawah Layar) */
+.sp-bottom-spacer {
+    height: 4.5rem;
+}
+
+div[data-testid="stVerticalBlock"]:has(.sp-bottom-nav-marker) > div:last-child {
+    position: fixed;
+    bottom: 0.85rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(760px, 92vw);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    border: 1px solid #CBD5E1;
+    border-radius: 16px;
+    padding: 0.45rem 0.6rem;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+    z-index: 999;
+}
+
+div[data-testid="stVerticalBlock"]:has(.sp-bottom-nav-marker) > div:last-child .stButton > button {
+    border-radius: 11px !important;
+    padding: 0.48rem 0.6rem !important;
+    font-size: 0.85rem !important;
+}
